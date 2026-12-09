@@ -2,6 +2,11 @@
 
 All notable changes to MailCraft are documented here.
 
+## [0.9.6] — 2026-12-09
+
+### Performance
+- **Database indexes** for the queries the app runs most: templates by user ordered by last change (dashboard and template list), export history and the daily send limit (by user and date), brand kits by user, and sign-in accounts by user (also used when an account is deleted). The new migration is applied on start like the others
+
 ## [0.9.5] — 2026-12-09
 
 Performance release, plus one security fix found while porting the attack tests.

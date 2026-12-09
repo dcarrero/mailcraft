@@ -100,7 +100,7 @@ model Template {
 
   // slug unique per user, not globally
   @@unique([userId, slug])
-  @@index([userId])
+  @@index([userId, updatedAt])
   @@index([category])
   @@index([isGallery])
 }
@@ -153,6 +153,8 @@ model BrandKit {
   deletedAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
 // ─── Exports & Integrations ───────────────────
@@ -170,7 +172,8 @@ model ExportLog {
 
   createdAt DateTime @default(now())
 
-  @@index([userId])
+  // Export history and the daily limit filter by user and date
+  @@index([userId, createdAt])
   @@index([templateId])
 }
 
@@ -271,6 +274,7 @@ model Account {
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 model Session {
