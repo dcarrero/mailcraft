@@ -29,8 +29,9 @@ COPY package-lock.json ./package-lock.json
 # Exact versions from the app's lockfile
 RUN PRISMA_VERSION=$(node -p "require('./package-lock.json').packages['node_modules/prisma'].version") \
  && DOTENV_VERSION=$(node -p "require('./package-lock.json').packages['node_modules/dotenv'].version") \
+ && EFFECT_VERSION=$(node -p "require('./package-lock.json').packages['node_modules/effect'].version") \
  && rm package-lock.json \
- && echo '{"name":"migrate","private":true,"type":"module"}' > package.json \
+ && echo "{\"name\":\"migrate\",\"private\":true,\"type\":\"module\",\"overrides\":{\"effect\":\"$EFFECT_VERSION\"}}" > package.json \
  && npm install --omit=dev --no-audit --no-fund \
       "prisma@$PRISMA_VERSION" "dotenv@$DOTENV_VERSION"
 COPY prisma ./prisma

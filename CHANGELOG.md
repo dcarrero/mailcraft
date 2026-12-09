@@ -2,6 +2,12 @@
 
 All notable changes to MailCraft are documented here.
 
+## [0.9.3] — 2026-12-09
+
+### Security
+- `effect` forced to 3.22.6 (GHSA-7589-6fvf-x4pw, ReDoS) in the app and in the Docker migration image. It is only used by the Prisma CLI
+- Vitest 4.1.12 (development only): fixes advisories in `vitest`, `@vitest/mocker` and `tinypool`. `npm audit` reports no vulnerabilities
+
 ## [0.9.2] — 2026-12-09
 
 Bug fixes found in a usability review.
