@@ -22,21 +22,6 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID
 RUN npx prisma generate && npm run build
 
-# ─── Migration tooling (Prisma CLI only, isolated from the app) ───
-FROM base AS migrator
-WORKDIR /migrate
-COPY package-lock.json ./package-lock.json
-# Exact versions from the app's lockfile
-RUN PRISMA_VERSION=$(node -p "require('./package-lock.json').packages['node_modules/prisma'].version") \
- && DOTENV_VERSION=$(node -p "require('./package-lock.json').packages['node_modules/dotenv'].version") \
- && EFFECT_VERSION=$(node -p "require('./package-lock.json').packages['node_modules/effect'].version") \
- && rm package-lock.json \
- && echo "{\"name\":\"migrate\",\"private\":true,\"type\":\"module\",\"overrides\":{\"effect\":\"$EFFECT_VERSION\"}}" > package.json \
- && npm install --omit=dev --no-audit --no-fund \
-      "prisma@$PRISMA_VERSION" "dotenv@$DOTENV_VERSION"
-COPY prisma ./prisma
-COPY prisma.config.ts ./prisma.config.ts
-
 # ─── Runtime ───
 FROM base AS runner
 WORKDIR /app
@@ -53,8 +38,11 @@ RUN addgroup --system --gid 1001 nodejs \
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-# Owned by root: the app user cannot change what runs on the next start
-COPY --from=migrator /migrate /migrate
+# Migrations run with a small script on the app's own pg driver instead of
+# the Prisma CLI. Owned by root: the app user cannot change what runs on the
+# next start.
+COPY scripts/migrate.mjs /migrate/migrate.mjs
+COPY prisma/migrations /migrate/migrations
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 USER nextjs

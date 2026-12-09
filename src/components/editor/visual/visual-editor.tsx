@@ -20,7 +20,7 @@ import { BlockSidebar } from "./block-sidebar";
 import { EditorCanvas } from "./editor-canvas";
 import { PropertiesPanel } from "./properties-panel";
 import { useEditorState } from "./use-editor-state";
-import { EmailDocument, BlockType, BLOCK_DEFINITIONS } from "./types";
+import { EmailDocument, EmailBlock, BlockType, BLOCK_DEFINITIONS } from "./types";
 
 // Custom collision: only detect when pointer is actually inside a droppable
 const pointerInsideOnly: CollisionDetection = (args) => {
@@ -105,33 +105,36 @@ export function VisualEditor({
   // Wrap addBlock to apply brand kit colors to new blocks
   const addBlockWithBrand = useCallback(
     (blockType: BlockType, index?: number, parentId?: string, columnIndex?: number) => {
-      addBlock(blockType, index, parentId, columnIndex);
-      // After adding, if brand kit is active, update the new block's colors
-      // The selectedBlockId will be set to the new block by the reducer
-      if (brandKit) {
-        // Use a microtask to apply after state update
-        queueMicrotask(() => {
-          const newId = doc.blocks[doc.blocks.length - 1]?.id;
-          if (!newId) return;
-          const overrides: Record<string, unknown> = {};
-          if (brandKit.primaryColor) {
-            if (["button", "header"].includes(blockType)) overrides.backgroundColor = brandKit.primaryColor;
-            if (["link"].includes(blockType)) overrides.color = brandKit.primaryColor;
-          }
-          if (brandKit.secondaryColor) {
-            if (["text", "heading"].includes(blockType)) overrides.color = brandKit.secondaryColor;
-          }
-          if (brandKit.fontFamily) {
-            if (["text", "heading"].includes(blockType)) overrides.fontFamily = brandKit.fontFamily;
-          }
-          if (Object.keys(overrides).length > 0) {
-            updateBlock(newId, overrides);
-          }
-        });
+      // Brand colors go into the new block as it is created
+      const overrides: Record<string, unknown> = {};
+      if (brandKit?.primaryColor) {
+        if (["button", "header"].includes(blockType)) overrides.backgroundColor = brandKit.primaryColor;
+        if (["link"].includes(blockType)) overrides.color = brandKit.primaryColor;
       }
+      if (brandKit?.secondaryColor) {
+        if (["text", "heading"].includes(blockType)) overrides.color = brandKit.secondaryColor;
+      }
+      if (brandKit?.fontFamily) {
+        if (["text", "heading"].includes(blockType)) overrides.fontFamily = brandKit.fontFamily;
+      }
+      addBlock(blockType, index, parentId, columnIndex, overrides as Partial<EmailBlock>);
     },
-    [addBlock, brandKit, doc.blocks, updateBlock]
+    [addBlock, brandKit]
   );
+
+  const handleAddToColumn = useCallback(
+    (parentId: string, columnIndex: number, blockType: BlockType) =>
+      addBlockWithBrand(blockType, undefined, parentId, columnIndex),
+    [addBlockWithBrand]
+  );
+
+  // Read through a ref so the callback stays the same while blocks change
+  const blocksRef = useRef(blocks);
+  useEffect(() => { blocksRef.current = blocks; }, [blocks]);
+  const handleCanvasMove = useCallback((id: string, dir: -1 | 1) => {
+    const from = blocksRef.current.findIndex((b) => b.id === id);
+    if (from !== -1) moveBlock(from, from + dir);
+  }, [moveBlock]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -348,14 +351,9 @@ export function VisualEditor({
           onSelect={selectBlock}
           onDuplicate={duplicateBlock}
           onDelete={deleteBlock}
-          onMove={(id, dir) => {
-            const from = blocks.findIndex((b) => b.id === id);
-            if (from !== -1) moveBlock(from, from + dir);
-          }}
+          onMove={handleCanvasMove}
           onUpdate={updateBlock}
-          onAddToColumn={(parentId, columnIndex, blockType) =>
-            addBlockWithBrand(blockType, undefined, parentId, columnIndex)
-          }
+          onAddToColumn={handleAddToColumn}
         />
         {/* Properties toggle button when collapsed */}
         {!showProps && (

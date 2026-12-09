@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, memo } from "react";
 import {
   SortableContext,
   verticalListSortingStrategy,
@@ -84,8 +84,10 @@ export function EditorCanvas({
                 block={block}
                 isSelected={block.id === selectedBlockId}
                 isDropTarget={block.id === dropTargetId}
-                dropTargetId={dropTargetId}
-                selectedBlockId={selectedBlockId}
+                // Only blocks with children need these; passing them to the
+                // rest would re-render every block on each selection change
+                dropTargetId={hasChildren(block) ? dropTargetId : null}
+                selectedBlockId={hasChildren(block) ? selectedBlockId : null}
                 onSelect={onSelect}
                 onDuplicate={onDuplicate}
                 onDelete={onDelete}
@@ -100,7 +102,11 @@ export function EditorCanvas({
   );
 }
 
-function SortableBlock({
+function hasChildren(block: EmailBlock) {
+  return block.type === "columns" || block.type === "container";
+}
+
+const SortableBlock = memo(function SortableBlock({
   index,
   total,
   onMove,
@@ -243,7 +249,7 @@ function SortableBlock({
       )}
     </div>
   );
-}
+});
 
 // ─── Shared Block Toolbar ──────────────────────────────
 

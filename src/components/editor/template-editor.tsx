@@ -70,19 +70,33 @@ export function TemplateEditor({
   const lastSavedRef = useRef<string>(JSON.stringify(initialVisualJson));
   const compileTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Outputs are only built for the tab on screen. These remember which
+  // version of the document each one was last built from.
+  const compiledRef = useRef<string | null>(null);
+  const jsxDocRef = useRef<EmailDocument | null>(initialVisualJson);
+  const compileAbort = useRef<AbortController | null>(null);
+  const centerTabRef = useRef<CenterTab>("visual");
 
   const compile = useCallback(async (doc: EmailDocument) => {
+    const serialized = JSON.stringify(doc);
+    if (serialized === compiledRef.current) return;
+    // A newer edit makes the request in flight useless
+    compileAbort.current?.abort();
+    const controller = new AbortController();
+    compileAbort.current = controller;
     setCompiling(true);
     try {
       const res = await fetch("/api/compile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ document: doc }),
+        signal: controller.signal,
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
         setCompileError("Your session has expired. Sign in again to keep working.");
       } else if (data.html) {
+        compiledRef.current = serialized;
         setHtml(data.html);
         setText(generatePlainText(data.html));
         setCompileError(null);
@@ -90,10 +104,35 @@ export function TemplateEditor({
         setCompileError(data.error ?? "The preview could not be updated.");
       }
     } catch {
+      if (controller.signal.aborted) return;
       setCompileError("The preview could not be updated. Check your connection.");
     }
-    finally { setCompiling(false); }
+    finally {
+      if (compileAbort.current === controller) {
+        compileAbort.current = null;
+        setCompiling(false);
+      }
+    }
   }, []);
+
+  // Brings the outputs of the given tab up to date with the document
+  const refreshOutputs = useCallback((tab: CenterTab, delay: number) => {
+    const doc = docRef.current;
+    if (tab === "jsx" && jsxDocRef.current !== doc) {
+      jsxDocRef.current = doc;
+      setJsx(documentToJsx(doc));
+    }
+    if (tab === "preview" || tab === "html" || tab === "text") {
+      if (compileTimer.current) clearTimeout(compileTimer.current);
+      compileTimer.current = setTimeout(() => compile(doc), delay);
+    }
+  }, [compile]);
+
+  const selectTab = useCallback((tab: CenterTab) => {
+    centerTabRef.current = tab;
+    setCenterTab(tab);
+    refreshOutputs(tab, 0);
+  }, [refreshOutputs]);
 
   const handleSave = useCallback(async (doc?: EmailDocument) => {
     const saveDoc = doc ?? docRef.current;
@@ -116,20 +155,10 @@ export function TemplateEditor({
     docRef.current = doc;
     const serialized = JSON.stringify(doc);
     if (serialized !== lastSavedRef.current) setSaveStatus("unsaved");
-    const generatedJsx = documentToJsx(doc);
-    setJsx(generatedJsx);
-    if (compileTimer.current) clearTimeout(compileTimer.current);
-    compileTimer.current = setTimeout(() => compile(doc), 500);
+    refreshOutputs(centerTabRef.current, 500);
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => handleSave(doc), 3000);
-  }, [compile, handleSave]);
-
-  useEffect(() => {
-    if (!initialVisualJson) return;
-    // Deferred so the effect does not set state synchronously
-    const t = setTimeout(() => compile(initialVisualJson), 0);
-    return () => clearTimeout(t);
-  }, [initialVisualJson, compile]);
+  }, [refreshOutputs, handleSave]);
 
   // Leaving the editor: save pending changes instead of dropping them
   const handleSaveRef = useRef(handleSave);
@@ -137,6 +166,7 @@ export function TemplateEditor({
   useEffect(() => {
     return () => {
       if (compileTimer.current) clearTimeout(compileTimer.current);
+      compileAbort.current?.abort();
       if (saveTimer.current) {
         clearTimeout(saveTimer.current);
         void handleSaveRef.current(docRef.current);
@@ -206,7 +236,7 @@ export function TemplateEditor({
                 type="button"
                 role="tab"
                 aria-selected={centerTab === t.id}
-                onClick={() => setCenterTab(t.id)}
+                onClick={() => selectTab(t.id)}
                 className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                   centerTab === t.id
                     ? "bg-accent-light text-accent"

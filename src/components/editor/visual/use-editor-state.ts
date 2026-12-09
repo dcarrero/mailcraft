@@ -9,7 +9,7 @@ interface EditorState {
 }
 
 type Action =
-  | { type: "ADD_BLOCK"; blockType: BlockType; index?: number; parentId?: string; columnIndex?: number }
+  | { type: "ADD_BLOCK"; blockType: BlockType; index?: number; parentId?: string; columnIndex?: number; overrides?: Partial<EmailBlock> }
   | { type: "MOVE_BLOCK"; fromIndex: number; toIndex: number }
   | { type: "MOVE_TO_COLUMN"; blockId: string; targetParentId: string; targetColumnIndex: number; targetIndex?: number }
   | { type: "REORDER_IN_COLUMN"; parentId: string; columnIndex: number; fromIndex: number; toIndex: number }
@@ -70,26 +70,32 @@ function findBlockDeep(blocks: EmailBlock[], id: string): EmailBlock | null {
 }
 
 // Deep update a block by ID
+// Untouched blocks keep their object, so memoized views of them skip rendering
 function updateBlockDeep(blocks: EmailBlock[], id: string, updates: Partial<EmailBlock>): EmailBlock[] {
-  return blocks.map((b) => {
-    if (b.id === id) return { ...b, ...updates } as EmailBlock;
+  let changed = false;
+  const next = blocks.map((b) => {
+    if (b.id === id) { changed = true; return { ...b, ...updates } as EmailBlock; }
     if (b.type === "columns") {
-      return {
-        ...b,
-        columns: b.columns.map((col) => ({
-          ...col,
-          blocks: updateBlockDeep(col.blocks, id, updates),
-        })),
-      } as ColumnsBlock;
+      let colChanged = false;
+      const columns = b.columns.map((col) => {
+        const inner = updateBlockDeep(col.blocks, id, updates);
+        if (inner === col.blocks) return col;
+        colChanged = true;
+        return { ...col, blocks: inner };
+      });
+      if (!colChanged) return b;
+      changed = true;
+      return { ...b, columns } as ColumnsBlock;
     }
     if (b.type === "container") {
-      return {
-        ...b,
-        blocks: updateBlockDeep(b.blocks, id, updates),
-      } as ContainerBlock;
+      const inner = updateBlockDeep(b.blocks, id, updates);
+      if (inner === b.blocks) return b;
+      changed = true;
+      return { ...b, blocks: inner } as ContainerBlock;
     }
     return b;
   });
+  return changed ? next : blocks;
 }
 
 // Deep delete a block by ID
@@ -147,10 +153,11 @@ function duplicateBlockDeep(blocks: EmailBlock[], id: string): EmailBlock[] {
   return result;
 }
 
-function reducer(state: EditorState, action: Action): EditorState {
+/** Exported for tests */
+export function reducer(state: EditorState, action: Action): EditorState {
   switch (action.type) {
     case "ADD_BLOCK": {
-      const newBlock = createDefaultBlock(action.blockType);
+      const newBlock = { ...createDefaultBlock(action.blockType), ...action.overrides } as EmailBlock;
       const prev = pushHistory(state);
 
       // Add to a column or container
@@ -379,8 +386,8 @@ export function useEditorState(initialDocument?: EmailDocument) {
 
 
   const addBlock = useCallback(
-    (blockType: BlockType, index?: number, parentId?: string, columnIndex?: number) =>
-      dispatch({ type: "ADD_BLOCK", blockType, index, parentId, columnIndex }),
+    (blockType: BlockType, index?: number, parentId?: string, columnIndex?: number, overrides?: Partial<EmailBlock>) =>
+      dispatch({ type: "ADD_BLOCK", blockType, index, parentId, columnIndex, overrides }),
     []
   );
 

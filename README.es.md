@@ -6,7 +6,7 @@
 
 [Changelog](CHANGELOG.md) · [Seguridad](SECURITY.md) · [Contribuir](CONTRIBUTING.md) · [English](README.md)
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-0.9.4-B8401F) ![Licencia: AGPL-3.0](https://img.shields.io/badge/licencia-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-0.9.5-B8401F) ![Licencia: AGPL-3.0](https://img.shields.io/badge/licencia-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 
 </div>
 
@@ -101,7 +101,7 @@ El repositorio incluye un [`Dockerfile`](Dockerfile) de producción, así que Ea
    ```
    además de una opción de email (`SMTP_*` o `AUTH_RESEND_KEY`) y `EMAIL_FROM`. Las variables `NEXT_PUBLIC_*` se usan al compilar, así que vuelve a desplegar si las cambias.
 4. En **Domains**, añade tu dominio apuntando al puerto **3000**.
-5. Despliega. Cada vez que arranca, el contenedor aplica las migraciones pendientes (`prisma migrate deploy`) y luego levanta el servidor. Con `RUN_MIGRATIONS=false` te saltas ese paso.
+5. Despliega. Cada vez que arranca, el contenedor aplica las migraciones pendientes (con un script pequeño compatible con `prisma migrate deploy`, así la imagen no lleva la CLI de Prisma) y luego levanta el servidor. Con `RUN_MIGRATIONS=false` te saltas ese paso.
 
 ### Docker
 

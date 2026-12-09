@@ -6,7 +6,7 @@
 
 [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Español](README.es.md)
 
-![Version](https://img.shields.io/badge/version-0.9.4-B8401F) ![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Version](https://img.shields.io/badge/version-0.9.5-B8401F) ![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 
 </div>
 
@@ -101,7 +101,7 @@ The repository includes a production [`Dockerfile`](Dockerfile), so Easypanel ca
    ```
    plus one email option (`SMTP_*` or `AUTH_RESEND_KEY`) and `EMAIL_FROM`. `NEXT_PUBLIC_*` values are used at build time, so redeploy after changing them.
 4. In **Domains**, add your domain pointing to port **3000**.
-5. Deploy. On every start the container applies pending migrations (`prisma migrate deploy`) and then starts the server. Set `RUN_MIGRATIONS=false` to skip that step.
+5. Deploy. On every start the container applies pending migrations (with a small script compatible with `prisma migrate deploy`, so the image does not carry the Prisma CLI) and then starts the server. Set `RUN_MIGRATIONS=false` to skip that step.
 
 ### Docker
 

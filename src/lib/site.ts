@@ -1,8 +1,8 @@
-import pkg from "../../package.json";
-
 /** Project-wide constants. The public URL is configured, never hardcoded. */
 export const SITE_NAME = "MailCraft";
-export const APP_VERSION: string = pkg.version;
+// Set from package.json in next.config.ts, so the client bundle never
+// includes package.json itself
+export const APP_VERSION: string = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
 export const REPO_URL = "https://github.com/dcarrero/mailcraft";
 export const AUTHOR_NAME = "Color Vivo Internet, SL";
 export const AUTHOR_URL = "https://colorvivo.com";

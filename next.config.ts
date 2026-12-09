@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import pkg from "./package.json";
 
 const isDev = process.env.NODE_ENV !== "production";
 const GA = "https://www.googletagmanager.com";
@@ -37,9 +38,18 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_APP_VERSION: pkg.version },
+  // No next/image in the app: skip the optimizer (and sharp in the image)
+  images: { unoptimized: true },
+  outputFileTracingExcludes: { "*": ["node_modules/sharp/**", "node_modules/@img/**"] },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Static gallery assets change only with a release
+      {
+        source: "/gallery/:file*.png",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+      },
       // Gallery previews are email HTML: no scripts, no same-origin access
       {
         source: "/api/gallery-preview/:path*",

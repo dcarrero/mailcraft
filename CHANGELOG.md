@@ -2,6 +2,28 @@
 
 All notable changes to MailCraft are documented here.
 
+## [0.9.5] — 2026-12-09
+
+Performance release, plus one security fix found while porting the attack tests.
+
+### Security
+- **Links with hidden `javascript:`**: a URL like `java&#x09;script:…` (a tab inside the scheme) got past the link filter, and browsers drop that tab and run it. URLs are now compared the way the browser reads them (without tabs, newlines or control characters), and `data:` URLs are only allowed for images
+- The attack tests (code execution, globals, prototype pollution, XSS) now run against the renderer the server actually uses; they used to test a validator that nothing called any more
+
+### Performance
+- **Docker image from 662 MB to 309 MB**: migrations run with a small script on the app's own database driver, compatible with `prisma migrate deploy` (same table, checksums and lock), instead of the Prisma CLI; each migration now runs in a transaction. The unused image optimizer (sharp) is no longer shipped
+- **Fonts served by the app**: no request to Google Fonts from the visitor's browser and no render-blocking CSS import
+- **Editor**: the preview is only compiled when the Preview, HTML or Text tab is open, and an edit cancels the request in flight; the JSX is only generated on its tab. Editing one block no longer re-renders the others
+- `package.json` is no longer bundled into the browser code (only the version number)
+- Gallery thumbnails are cached for a week
+- Removed unused code (an old client renderer that used `new Function`, an old editor and preview, the unused validator) and seven unused dependencies
+
+### Fixed
+- With a brand kit selected, a new block got its brand colors applied to the previous last block instead of itself
+
+### Changed
+- `prisma` moved to development dependencies; Docker images on Node.js 26 and CI actions updated
+
 ## [0.9.4] — 2026-12-09
 
 Accessibility release (WCAG 2.2 AA review).

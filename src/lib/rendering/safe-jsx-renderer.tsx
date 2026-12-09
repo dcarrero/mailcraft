@@ -80,7 +80,17 @@ const HTML_ELEMENTS = new Set([
 
 const PROP_NAME = /^[a-zA-Z][a-zA-Z0-9-]*$/;
 const URL_PROPS = new Set(["href", "src"]);
-const DANGEROUS_URL = /^\s*(javascript|vbscript|data\s*:\s*text\/html)/i;
+const DANGEROUS_SCHEME = /^(javascript|vbscript|livescript|data:(?!image\/(png|jpe?g|gif|webp);))/i;
+
+/**
+ * Browsers drop tabs and newlines anywhere in a URL and control characters
+ * and spaces around it, so "java\tscript:" still runs as "javascript:".
+ * Compare the scheme the way the browser will read it.
+ */
+export function isDangerousUrl(value: string): boolean {
+  // eslint-disable-next-line no-control-regex
+  return DANGEROUS_SCHEME.test(value.replace(/[\u0000-\u0020\u007F-\u009F]+/g, ""));
+}
 
 type Literal = string | number | boolean | null | { [k: string]: Literal };
 
@@ -260,7 +270,7 @@ function interpretElement(
     if (name === "Font" && typeof value === "string" && !SAFE_FONT_VALUE.test(value)) {
       throw new TemplateRenderError("Invalid font value");
     }
-    if (URL_PROPS.has(propName) && typeof value === "string" && DANGEROUS_URL.test(value)) {
+    if (URL_PROPS.has(propName) && typeof value === "string" && isDangerousUrl(value)) {
       value = "#";
     }
     props[propName] = value;
