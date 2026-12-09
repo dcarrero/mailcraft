@@ -1,24 +1,13 @@
 import type { EmailDocument } from "@/components/editor/visual/types";
 import { documentToJsx } from "@/components/editor/visual/visual-to-jsx";
-import { renderJsxSource, TemplateRenderError, MAX_SOURCE_SIZE } from "./safe-jsx-renderer";
+import { renderJsxSource, TemplateRenderError } from "./safe-jsx-renderer";
+import { emailDocumentSchema, firstError } from "@/lib/validation";
 
-const MAX_BLOCKS = 500;
-
-/** Minimal structural check of a visual document coming from the client. */
+/** Full validation of a visual document coming from the client. */
 export function assertEmailDocument(value: unknown): asserts value is EmailDocument {
-  if (!value || typeof value !== "object") {
-    throw new TemplateRenderError("Invalid document");
-  }
-  const doc = value as Record<string, unknown>;
-  const settings = doc.settings as Record<string, unknown> | undefined;
-  if (!settings || typeof settings !== "object" || !Array.isArray(doc.blocks)) {
-    throw new TemplateRenderError("Invalid document: missing settings or blocks");
-  }
-  if (doc.blocks.length > MAX_BLOCKS) {
-    throw new TemplateRenderError(`Document exceeds ${MAX_BLOCKS} blocks`);
-  }
-  if (JSON.stringify(value).length > MAX_SOURCE_SIZE) {
-    throw new TemplateRenderError("Document is too large");
+  const parsed = emailDocumentSchema.safeParse(value);
+  if (!parsed.success) {
+    throw new TemplateRenderError(`Invalid document: ${firstError(parsed.error)}`);
   }
 }
 

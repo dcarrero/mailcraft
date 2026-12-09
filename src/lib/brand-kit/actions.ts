@@ -2,6 +2,8 @@
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { withLocks } from "@/lib/db/lock";
+import { quotaLockKey } from "@/lib/plans";
 import { brandKitSchema, brandKitUpdateSchema, firstError, idSchema } from "@/lib/validation";
 
 export interface BrandKitData {
@@ -50,24 +52,27 @@ export async function createBrandKit(data: {
   if (!parsed.success) return { error: firstError(parsed.error) };
   data = parsed.data;
 
-  const kitCount = await prisma.brandKit.count({
-    where: { userId: session.user.id, deletedAt: null },
-  });
-  if (kitCount >= 50) return { error: "You can have up to 50 brand kits" };
+  const userId = session.user.id;
+  return withLocks([quotaLockKey(userId)], async (tx) => {
+    const kitCount = await tx.brandKit.count({
+      where: { userId, deletedAt: null },
+    });
+    if (kitCount >= 50) return { error: "You can have up to 50 brand kits" };
 
-  const kit = await prisma.brandKit.create({
-    data: {
-      name: data.name.trim(),
-      primaryColor: data.primaryColor || null,
-      secondaryColor: data.secondaryColor || null,
-      logoUrl: data.logoUrl || null,
-      fontFamily: data.fontFamily || null,
-      footerHtml: data.footerHtml || null,
-      userId: session.user.id,
-    },
-  });
+    const kit = await tx.brandKit.create({
+      data: {
+        name: data.name.trim(),
+        primaryColor: data.primaryColor || null,
+        secondaryColor: data.secondaryColor || null,
+        logoUrl: data.logoUrl || null,
+        fontFamily: data.fontFamily || null,
+        footerHtml: data.footerHtml || null,
+        userId,
+      },
+    });
 
-  return { id: kit.id };
+    return { id: kit.id };
+  });
 }
 
 export async function updateBrandKit(

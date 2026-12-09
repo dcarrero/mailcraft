@@ -246,7 +246,10 @@ function blockToJsx(block: EmailBlock, indent = 10): string {
     }
 
     case "rating": {
-      const stars = Array.from({ length: block.maxStars ?? 5 }, (_, i) => i < block.value ? "★" : "☆").join("");
+      // Clamp: these numbers come from the client
+      const maxStars = Math.min(Math.max(Math.trunc(Number(block.maxStars ?? 5)) || 5, 1), 10);
+      const value = Number(block.value) || 0;
+      const stars = Array.from({ length: maxStars }, (_, i) => i < value ? "★" : "☆").join("");
       return `${pad}<Section${style({ padding: block.styles?.padding ?? "12px 32px", textAlign: block.styles?.textAlign ?? "center" })}>\n${
         block.label ? `${pad}  <Text style={{ fontSize: 12, color: '#6B7280', marginBottom: 4 }}>${block.label}</Text>\n` : ""
       }${pad}  <Text style={{ fontSize: ${block.size ?? 24}, color: '${block.starColor ?? "#F59E0B"}', margin: 0 }}>${stars}</Text>\n${pad}</Section>`;

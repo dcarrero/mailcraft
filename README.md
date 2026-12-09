@@ -6,7 +6,7 @@
 
 [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Español](README.es.md)
 
-![Version](https://img.shields.io/badge/version-0.9.0-E85D3A) ![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Version](https://img.shields.io/badge/version-0.9.1-E85D3A) ![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 
 </div>
 
@@ -110,7 +110,7 @@ docker build -t mailcraft --build-arg NEXT_PUBLIC_SITE_URL=https://your-domain.c
 docker run -p 3000:3000 --env-file .env mailcraft
 ```
 
-The image runs as a non-root user and applies migrations on start. The same image works on Coolify, Dokploy or any container platform.
+Put it behind a reverse proxy (Easypanel, Coolify and Dokploy already do): the app trusts the proxy's `X-Forwarded-For` for per-IP limits. The image runs as a non-root user, has a health check and applies migrations on start. The same image works on Coolify, Dokploy or any container platform.
 
 ### Node.js
 

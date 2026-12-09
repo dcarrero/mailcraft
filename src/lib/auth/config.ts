@@ -4,6 +4,7 @@ import GitHub from "next-auth/providers/github";
 import Credentials from "next-auth/providers/credentials";
 import { consumeRateLimits, envLimit, getClientIp } from "@/lib/rate-limit-db";
 import { sendEmail } from "@/lib/email/send";
+import { prisma } from "@/lib/db";
 import { getSiteUrl } from "@/lib/site";
 
 function brandedMagicLinkHtml(url: string): string {
@@ -95,12 +96,20 @@ function getProviders() {
       const ip = getClientIp(request?.headers);
       const MIN = 60 * 1000;
       const DAY = 24 * 60 * MIN;
+      // The global cap only applies to addresses without an account, so
+      // nobody can lock existing users out by burning it with fake sign-ups.
+      const known = await prisma.user.findFirst({
+        where: { email: { equals: email, mode: "insensitive" }, deletedAt: null },
+        select: { id: true },
+      });
       const exceeded = await consumeRateLimits([
         { key: `magic:email:${email}`, max: 3, windowMs: 15 * MIN },
         { key: `magic:email:${email}`, max: 10, windowMs: DAY },
         { key: `magic:ip:${ip}`, max: 10, windowMs: 60 * MIN },
         { key: `magic:ip:${ip}`, max: 30, windowMs: DAY },
-        { key: "magic:global", max: envLimit("MAGIC_LINK_DAILY_LIMIT", 80), windowMs: DAY },
+        ...(known
+          ? []
+          : [{ key: "magic:global", max: envLimit("MAGIC_LINK_DAILY_LIMIT", 80), windowMs: DAY }]),
       ]);
       if (exceeded) {
         console.warn(`Magic link rate limit hit: ${exceeded.key.startsWith("magic:email:") ? "magic:email" : exceeded.key}`);

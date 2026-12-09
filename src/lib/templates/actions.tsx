@@ -1,11 +1,11 @@
 "use server";
 
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
 import { render } from "@react-email/render";
 import { getGalleryTemplateBySlug } from "./loader";
 import { documentToJsx } from "@/components/editor/visual/visual-to-jsx";
-import { checkTemplateQuota } from "@/lib/plans";
+import { checkTemplateQuota, quotaLockKey } from "@/lib/plans";
+import { withLocks } from "@/lib/db/lock";
 
 export async function cloneGalleryTemplate(
   slug: string
@@ -15,9 +15,6 @@ export async function cloneGalleryTemplate(
 
   const userId = session.user.id;
   if (typeof slug !== "string" || slug.length > 100) return { error: "Template not found" };
-
-  const quotaError = await checkTemplateQuota(userId);
-  if (quotaError) return { error: quotaError };
 
   const gallery = await getGalleryTemplateBySlug(slug);
   if (!gallery) return { error: "Template not found" };
@@ -35,28 +32,35 @@ export async function cloneGalleryTemplate(
     ? documentToJsx(visualJson)
     : sourceCode;
 
-  // Generate unique slug
-  let userSlug = metadata.slug;
-  const existing = await prisma.template.findUnique({
-    where: { userId_slug: { userId, slug: userSlug } },
-  });
-  if (existing) {
-    userSlug = `${metadata.slug}-${Date.now().toString(36)}`;
-  }
+  // Quota check, slug choice and insert under one per-user lock
+  return withLocks([quotaLockKey(userId)], async (tx) => {
+    const quotaError = await checkTemplateQuota(userId, tx);
+    if (quotaError) return { error: quotaError };
 
-  const template = await prisma.template.create({
-    data: {
-      name: metadata.name,
-      slug: userSlug,
-      description: metadata.description,
-      category: metadata.category,
-      tags: metadata.tags,
-      codeJsx,
-      htmlOutput,
-      visualJson: visualJson as unknown as object ?? undefined,
-      userId,
-    },
-  });
+    // Generate unique slug
+    let userSlug = metadata.slug;
+    const existing = await tx.template.findUnique({
+      where: { userId_slug: { userId, slug: userSlug } },
+      select: { id: true },
+    });
+    if (existing) {
+      userSlug = `${metadata.slug}-${crypto.randomUUID().slice(0, 8)}`;
+    }
 
-  return { templateId: template.id };
+    const template = await tx.template.create({
+      data: {
+        name: metadata.name,
+        slug: userSlug,
+        description: metadata.description,
+        category: metadata.category,
+        tags: metadata.tags,
+        codeJsx,
+        htmlOutput,
+        visualJson: visualJson as unknown as object ?? undefined,
+        userId,
+      },
+    });
+
+    return { templateId: template.id };
+  });
 }

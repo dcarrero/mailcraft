@@ -1,5 +1,6 @@
 # Local development only. Do not expose this setup to the internet:
-# it runs `next dev` with the instant dev login enabled.
+# it runs `next dev` with the instant dev login enabled. Ports are bound to
+# 127.0.0.1 so other machines on your network cannot reach them.
 # Secrets come from your local .env (POSTGRES_PASSWORD, AUTH_SECRET).
 services:
   db:
@@ -10,7 +11,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: mailcraft
     ports:
-      - "54320:5432"
+      - "127.0.0.1:54320:5432"
     volumes:
       - mailcraft_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -25,7 +26,7 @@ services:
       dockerfile: Dockerfile.dev
     container_name: mailcraft-app
     ports:
-      - "8201:3000"
+      - "127.0.0.1:8201:3000"
     environment:
       DATABASE_URL: "postgresql://mailcraft:${POSTGRES_PASSWORD}@db:5432/mailcraft"
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}

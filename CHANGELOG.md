@@ -2,6 +2,32 @@
 
 All notable changes to MailCraft are documented here.
 
+## [0.9.1] — 2026-12-09
+
+Security release. Fixes the issues found in an audit of 0.9.0. Upgrading is recommended for any public instance.
+
+### Security
+- **Server crash with one request** (high): a rating block with a huge `maxStars` exhausted memory and killed the process. Every value inside a block is now validated (bounded strings, finite numbers in range, small arrays) and stars are clamped to 1–10
+- **Server blocked by crafted content** (high): Markdown and code blocks with pathological input could keep the CPU busy for minutes. Each render now runs under a hard time limit (1.5 s) and a 2 MB output limit; users who keep hitting the limit are paused for 10 minutes. Field size limits: 20 KB for Markdown, text and code, 50 KB for raw HTML
+- **Plain text and HTML formatting** rewritten as single-pass parsers, with no backtracking regular expressions
+- **Atomic quotas and rate limits**: template and brand kit quotas, magic link limits and test email limits are now checked and recorded under PostgreSQL advisory locks, so concurrent requests can no longer exceed them
+- **Sign-in lockout**: the global daily cap for magic links now only applies to new addresses, so it can no longer be used to lock existing users out
+- **Client IP**: the proxy-appended `X-Forwarded-For` entry is now preferred over `X-Real-IP`
+- **Request size**: `/api/compile` enforces a real byte limit while reading the body, even without `Content-Length`
+- **Rate limits** for saving (60/min) and HTML export (30/min)
+- **Test email global cap** is only consumed once the template has been found and rendered
+- **Sessions** are re-checked against the database every 5 minutes: deleted accounts are signed out
+- **Renderer**: `Heading as` only accepts `h1`–`h6`; font values cannot break out of the `<style>` tag
+- **Middleware**: `/api-keys` is protected again (the matcher excluded every path starting with "api")
+- **Profile name** validated with Zod
+- **Content Security Policy** extended with `default-src`, `script-src`, `style-src`, `img-src`, `font-src`, `connect-src` and `frame-src`, plus `Cross-Origin-Opener-Policy`. Gallery previews are served with `Content-Security-Policy: sandbox`
+
+### Infrastructure
+- `docker-compose.yml` (development) binds its ports to `127.0.0.1` only
+- Production image: health check, migration tooling owned by root and installed with the exact lockfile versions, npm and yarn removed from the runtime, process group fixed
+- CI actions pinned by commit SHA, without persisted credentials; Dependabot for npm, GitHub Actions and Docker
+- In development without an email provider, magic link URLs are printed to the console again
+
 ## [0.9.0] — 2026-12-09
 
 First public open source release, under the GNU AGPL-3.0 license.

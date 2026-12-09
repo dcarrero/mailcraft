@@ -64,5 +64,9 @@ export async function sendEmail({ to, subject, html }: SendEmailOptions): Promis
   console.log(`  EMAIL to: ${to}`);
   console.log(`  Subject: ${subject}`);
   console.log(`  HTML length: ${html.length} chars`);
+  // Development only: show links so magic links work without an email provider
+  if (process.env.NODE_ENV !== "production") {
+    for (const m of html.matchAll(/href="(https?:[^"]+)"/g)) console.log(`  Link: ${m[1].replace(/&amp;/g, "&")}`);
+  }
   console.log("=".repeat(60) + "\n");
 }

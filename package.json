@@ -1,6 +1,6 @@
 {
   "name": "mailcraft",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Open source email template builder with a visual drag & drop editor, powered by React Email.",
   "license": "AGPL-3.0-only",
   "author": "David Carrero F-B (https://colorvivo.com)",

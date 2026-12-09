@@ -1,5 +1,6 @@
 import type { Plan } from "@/generated/prisma";
 import { prisma } from "@/lib/db";
+import type { Tx } from "@/lib/db/lock";
 
 /** Plan limits, enforced on the server. `null` means unlimited. */
 export const PLAN_LIMITS: Record<Plan, { templates: number | null }> = {
@@ -8,19 +9,31 @@ export const PLAN_LIMITS: Record<Plan, { templates: number | null }> = {
   TEAM: { templates: null },
 };
 
-/** Returns an error message if the user cannot create another template. */
-export async function checkTemplateQuota(userId: string): Promise<string | null> {
-  const user = await prisma.user.findUnique({
+/**
+ * Returns an error message if the user cannot create another template.
+ * Call it inside `withLocks([quotaLockKey(userId)], tx => ...)` together
+ * with the insert, so concurrent requests cannot exceed the limit.
+ */
+export async function checkTemplateQuota(
+  userId: string,
+  db: Tx | typeof prisma = prisma
+): Promise<string | null> {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: { plan: true },
   });
   const limit = PLAN_LIMITS[user?.plan ?? "FREE"].templates;
   if (limit === null) return null;
 
-  const count = await prisma.template.count({
+  const count = await db.template.count({
     where: { userId, deletedAt: null },
   });
   return count >= limit
     ? `Your plan allows up to ${limit} templates. Delete one to create another.`
     : null;
+}
+
+/** Advisory lock key for anything that counts a user's resources. */
+export function quotaLockKey(userId: string): string {
+  return `quota:${userId}`;
 }

@@ -27,6 +27,9 @@ export async function exportHtml(
   const session = await auth();
   if (!session?.user?.id) return { error: "You must be signed in" };
   if (!idSchema.safeParse(templateId).success) return { error: "Template not found" };
+  if (rateLimit(`export:${session.user.id}`, 30, 60_000).limited) {
+    return { error: "Too many exports. Please wait a minute." };
+  }
 
   const template = await prisma.template.findUnique({
     where: { id: templateId, userId: session.user.id, deletedAt: null },
@@ -107,15 +110,6 @@ export async function sendTestEmail(
   if (sentToday >= TEST_EMAILS_PER_DAY) {
     return { error: `Daily limit of ${TEST_EMAILS_PER_DAY} test emails reached` };
   }
-  // Shared cap so test emails cannot exhaust the provider quota needed
-  // for sign-in links
-  const exceeded = await consumeRateLimits([
-    { key: "test-email:global", max: envLimit("TEST_EMAIL_GLOBAL_DAILY_LIMIT", 20), windowMs: 24 * 60 * 60 * 1000 },
-  ]);
-  if (exceeded) {
-    return { error: "Test emails are temporarily unavailable. Please try again tomorrow." };
-  }
-
   const template = await prisma.template.findUnique({
     where: { id: templateId, userId, deletedAt: null },
     select: { name: true, htmlOutput: true, codeJsx: true, visualJson: true },
@@ -130,6 +124,15 @@ export async function sendTestEmail(
   }
 
   if (!html) return { error: "No HTML content. Edit the template first." };
+
+  // Shared cap (consumed last, once everything else checked out) so test emails cannot exhaust the provider quota needed
+  // for sign-in links
+  const exceeded = await consumeRateLimits([
+    { key: "test-email:global", max: envLimit("TEST_EMAIL_GLOBAL_DAILY_LIMIT", 20), windowMs: 24 * 60 * 60 * 1000 },
+  ]);
+  if (exceeded) {
+    return { error: "Test emails are temporarily unavailable. Please try again tomorrow." };
+  }
 
   // Log the attempt first so failed sends also count towards the limit
   const log = await prisma.exportLog.create({

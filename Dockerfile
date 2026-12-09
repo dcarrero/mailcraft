@@ -25,10 +25,14 @@ RUN npx prisma generate && npm run build
 # ─── Migration tooling (Prisma CLI only, isolated from the app) ───
 FROM base AS migrator
 WORKDIR /migrate
-COPY package.json ./package.json
-RUN PRISMA_VERSION=$(node -p "require('./package.json').dependencies.prisma.replace(/^[^0-9]*/, '')") \
+COPY package-lock.json ./package-lock.json
+# Exact versions from the app's lockfile
+RUN PRISMA_VERSION=$(node -p "require('./package-lock.json').packages['node_modules/prisma'].version") \
+ && DOTENV_VERSION=$(node -p "require('./package-lock.json').packages['node_modules/dotenv'].version") \
+ && rm package-lock.json \
  && echo '{"name":"migrate","private":true,"type":"module"}' > package.json \
- && npm install --omit=dev --no-audit --no-fund "prisma@$PRISMA_VERSION" dotenv
+ && npm install --omit=dev --no-audit --no-fund \
+      "prisma@$PRISMA_VERSION" "dotenv@$DOTENV_VERSION"
 COPY prisma ./prisma
 COPY prisma.config.ts ./prisma.config.ts
 
@@ -39,16 +43,24 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
-RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
+RUN addgroup --system --gid 1001 nodejs \
+ && adduser --system --uid 1001 --ingroup nodejs nextjs \
+ # npm and yarn are not needed at runtime
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+      /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=migrator --chown=nextjs:nodejs /migrate /migrate
-COPY --chown=nextjs:nodejs docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+# Owned by root: the app user cannot change what runs on the next start
+COPY --from=migrator /migrate /migrate
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 USER nextjs
 EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/robots.txt').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["node", "server.js"]

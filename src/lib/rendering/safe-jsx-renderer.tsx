@@ -2,7 +2,8 @@
  * Safe server-side renderer for email templates.
  *
  * SECURITY: this module NEVER executes the template source. No `eval`,
- * no `new Function`, no `vm`. The JSX is parsed with @babel/parser and the
+ * no `new Function`. (`vm` is only used, via time-limit.ts, to put a hard
+ * CPU limit on rendering; it never evaluates template code.) The JSX is parsed with @babel/parser and the
  * resulting AST is *interpreted*: only JSX elements, literal values and
  * plain object literals are understood. Anything else (calls, identifiers,
  * member access, template expressions, spreads, functions...) is rejected.
@@ -15,6 +16,18 @@ import React from "react";
 import { parse } from "@babel/parser";
 import type * as t from "@babel/types";
 import { render } from "@react-email/render";
+import { createRequire } from "node:module";
+import { isTimeoutError, runWithTimeLimit } from "./time-limit";
+
+// Loaded at runtime: Next.js forbids importing react-dom/server from app
+// code, but we need its synchronous renderer for the time-limited pre-render.
+const nodeRequire = createRequire(import.meta.url);
+let staticMarkup: ((el: React.ReactElement) => string) | null = null;
+function renderToStaticMarkup(el: React.ReactElement): string {
+  staticMarkup ??= (nodeRequire("react-dom/server") as typeof import("react-dom/server"))
+    .renderToStaticMarkup;
+  return staticMarkup(el);
+}
 import {
   Body, Button, CodeBlock, Column, Container, Font, Head, Heading, Hr, Html,
   Img, Link, Markdown, Preview, Row, Section, Text, dracula,
@@ -27,9 +40,22 @@ export class TemplateRenderError extends Error {
   }
 }
 
+/** The template is valid but too expensive to render (time or size). */
+export class TemplateLimitError extends TemplateRenderError {
+  constructor(message: string, readonly timedOut = false) {
+    super(message);
+    this.name = "TemplateLimitError";
+  }
+}
+
 export const MAX_SOURCE_SIZE = 500_000;
 const MAX_ELEMENTS = 5_000;
 const MAX_DEPTH = 64;
+export const MAX_HTML_SIZE = 2_000_000;
+const RENDER_TIME_LIMIT_MS = 1_500;
+const HEADING_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+// Font props end up inside a <style> tag: keep them to plain CSS values
+const SAFE_FONT_VALUE = /^[\w\s,.'"()%:/+-]*$/;
 
 // CodeBlock requires a theme; default to one so generated code renders.
 function SafeCodeBlock(props: Record<string, unknown>) {
@@ -65,6 +91,7 @@ interface Ctx {
 /** Render JSX source (as produced by the visual editor) to HTML. */
 export async function renderJsxSource(source: string): Promise<string> {
   const element = jsxSourceToElement(source);
+  assertRenderable(element);
   const html = await render(element);
   return formatHtml(html);
 }
@@ -93,6 +120,27 @@ export function jsxSourceToElement(source: string): React.ReactElement {
     throw new TemplateRenderError("Template did not produce an element");
   }
   return node;
+}
+
+/**
+ * Render once synchronously under a hard time limit before the real
+ * (async) render. Markdown parsing and syntax highlighting have
+ * super-linear worst cases; this stops a crafted document from blocking
+ * the server, and caps the size of the output.
+ */
+function assertRenderable(element: React.ReactElement): void {
+  let markup: string;
+  try {
+    markup = runWithTimeLimit(() => renderToStaticMarkup(element), RENDER_TIME_LIMIT_MS);
+  } catch (err) {
+    if (isTimeoutError(err)) {
+      throw new TemplateLimitError("Template is too complex to render", true);
+    }
+    throw new TemplateRenderError("Template could not be rendered");
+  }
+  if (markup.length > MAX_HTML_SIZE) {
+    throw new TemplateLimitError("Rendered email is too large (max 2 MB)");
+  }
 }
 
 // ─── Root discovery ────────────────────────────────
@@ -206,6 +254,12 @@ function interpretElement(
       continue;
     }
 
+    if (propName === "as" && (typeof value !== "string" || !HEADING_TAGS.has(value))) {
+      throw new TemplateRenderError(`Attribute "as" must be a heading tag`);
+    }
+    if (name === "Font" && typeof value === "string" && !SAFE_FONT_VALUE.test(value)) {
+      throw new TemplateRenderError("Invalid font value");
+    }
     if (URL_PROPS.has(propName) && typeof value === "string" && DANGEROUS_URL.test(value)) {
       value = "#";
     }
@@ -319,30 +373,63 @@ const VOID_TAGS = new Set([
   "link", "meta", "param", "source", "track", "wbr",
 ]);
 
+const MAX_INDENT = 40;
+
 export function formatHtml(html: string): string {
   let result = "";
   let indent = 0;
   const tab = "  ";
-  const tokens = html.match(/(<[^>]+>|[^<]+)/g);
-  if (!tokens) return html;
+  const tokens = tokenizeHtml(html);
+  if (tokens.length === 0) return html;
 
   for (const token of tokens) {
     const trimmed = token.trim();
     if (!trimmed) continue;
 
-    if (trimmed.startsWith("</")) {
+    const isTag = trimmed.startsWith("<") && trimmed.endsWith(">");
+    if (isTag && trimmed.startsWith("</")) {
       indent = Math.max(0, indent - 1);
       result += tab.repeat(indent) + trimmed + "\n";
-    } else if (trimmed.startsWith("<")) {
+    } else if (isTag) {
       const tagName = trimmed.match(/<\/?(\w+)/)?.[1]?.toLowerCase() ?? "";
       const isSelfClosing = trimmed.endsWith("/>") || VOID_TAGS.has(tagName);
       const isDoctype = trimmed.startsWith("<!");
       result += tab.repeat(indent) + trimmed + "\n";
-      if (!isSelfClosing && !isDoctype) indent++;
+      if (!isSelfClosing && !isDoctype) indent = Math.min(indent + 1, MAX_INDENT);
     } else {
       result += tab.repeat(indent) + trimmed + "\n";
     }
   }
 
   return result.trimEnd();
+}
+
+/** Split into tags and text in linear time (a regex here can backtrack). */
+function tokenizeHtml(html: string): string[] {
+  const tokens: string[] = [];
+  let i = 0;
+  let gt = -1; // cached position of the first ">" at or after i
+  while (i < html.length) {
+    const lt = html.indexOf("<", i);
+    if (lt === -1) {
+      tokens.push(html.slice(i));
+      break;
+    }
+    if (lt > i) tokens.push(html.slice(i, lt));
+    if (gt < lt) gt = html.indexOf(">", lt);
+    if (gt === -1) {
+      tokens.push(html.slice(lt));
+      break;
+    }
+    const nextLt = html.indexOf("<", lt + 1);
+    if (nextLt !== -1 && nextLt < gt) {
+      // "<" without its own ">": plain text
+      tokens.push(html.slice(lt, nextLt));
+      i = nextLt;
+      continue;
+    }
+    tokens.push(html.slice(lt, gt + 1));
+    i = gt + 1;
+  }
+  return tokens;
 }

@@ -3,6 +3,8 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/db";
 import { authConfig } from "./config";
 
+const USER_RECHECK_MS = 5 * 60 * 1000;
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   adapter: PrismaAdapter(prisma),
@@ -28,9 +30,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       return true;
     },
-    jwt({ token, user }) {
+    async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
+        token.checkedAt = Date.now();
+        return token;
+      }
+      // JWT sessions cannot be revoked server-side: re-check every few
+      // minutes that the account still exists and was not deleted.
+      const checkedAt = typeof token.checkedAt === "number" ? token.checkedAt : 0;
+      if (token.id && Date.now() - checkedAt > USER_RECHECK_MS) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: { deletedAt: true },
+        });
+        if (!dbUser || dbUser.deletedAt) return null;
+        token.checkedAt = Date.now();
       }
       return token;
     },

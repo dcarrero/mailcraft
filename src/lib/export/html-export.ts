@@ -37,84 +37,138 @@ export function addBadgeToHtml(html: string): string {
 /**
  * Convert HTML email to plain text suitable for email multipart/alternative.
  * Preserves structure, headings, lists, links, and buttons as readable text.
+ *
+ * Single pass over the input (no backtracking regexes), so the cost stays
+ * linear whatever HTML a user puts in a raw HTML block.
  */
+const MAX_OPEN = 32;
+
 export function generatePlainText(html: string): string {
-  let text = html;
+  const out: string[] = [];
+  // Open elements whose text we collect: headings, links
+  const stack: { tag: string; href?: string; button?: boolean; start: number }[] = [];
+  let i = 0;
+  const n = html.length;
 
-  // Remove non-visible content
-  text = text.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "");
-  text = text.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "");
-  text = text.replace(/<!--[\s\S]*?-->/g, "");
+  const lower = html.toLowerCase();
+  const skipUntil = (needle: string, from: number) => {
+    const end = lower.indexOf(needle, from);
+    return end === -1 ? n : end + needle.length;
+  };
 
-  // Headings → UPPERCASE with underline
-  text = text.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, (_, c) => {
-    const clean = c.replace(/<[^>]+>/g, "").trim();
-    return `\n${clean.toUpperCase()}\n${"=".repeat(Math.min(clean.length, 60))}\n\n`;
-  });
-  text = text.replace(/<h[2-6][^>]*>([\s\S]*?)<\/h[2-6]>/gi, (_, c) => {
-    const clean = c.replace(/<[^>]+>/g, "").trim();
-    return `\n${clean}\n${"-".repeat(Math.min(clean.length, 40))}\n\n`;
-  });
-
-  // Lists
-  text = text.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, "  - $1\n");
-  text = text.replace(/<\/?[ou]l[^>]*>/gi, "\n");
-
-  // Buttons → [LABEL] (url)
-  text = text.replace(
-    /<a[^>]*href="([^"]*)"[^>]*class="[^"]*button[^"]*"[^>]*>([\s\S]*?)<\/a>/gi,
-    (_, href, label) => `\n[ ${label.replace(/<[^>]+>/g, "").trim()} ] → ${href}\n`
-  );
-
-  // Links → text (url)
-  text = text.replace(
-    /<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi,
-    (_, href, label) => {
-      const clean = label.replace(/<[^>]+>/g, "").trim();
-      // Skip if link text is same as URL
-      if (clean === href || `mailto:${clean}` === href) return clean;
-      return `${clean} (${href})`;
+  while (i < n) {
+    const lt = html.indexOf("<", i);
+    if (lt === -1) {
+      out.push(html.slice(i));
+      break;
     }
-  );
+    if (lt > i) out.push(html.slice(i, lt));
 
-  // Images → [alt text]
-  text = text.replace(/<img[^>]*alt="([^"]*)"[^>]*>/gi, "[$1]");
-  text = text.replace(/<img[^>]*>/gi, "");
+    if (html.startsWith("<!--", lt)) {
+      const end = html.indexOf("-->", lt + 4);
+      i = end === -1 ? n : end + 3;
+      continue;
+    }
+    const gt = html.indexOf(">", lt + 1);
+    if (gt === -1) {
+      // Not a tag: keep the rest as text
+      out.push(html.slice(lt));
+      break;
+    }
+    const raw = html.slice(lt + 1, gt);
+    i = gt + 1;
+    const closing = raw.startsWith("/");
+    const nameMatch = /^\/?\s*([a-zA-Z][a-zA-Z0-9]*)/.exec(raw);
+    if (!nameMatch) continue;
+    const tag = nameMatch[1].toLowerCase();
 
-  // Line breaks and block elements
-  text = text.replace(/<br\s*\/?>/gi, "\n");
-  text = text.replace(/<\/p>/gi, "\n\n");
-  text = text.replace(/<\/div>/gi, "\n");
-  text = text.replace(/<\/tr>/gi, "\n");
-  text = text.replace(/<\/td>/gi, "  ");
-  text = text.replace(/<hr[^>]*>/gi, "\n────────────────────────────────\n");
+    if (!closing && (tag === "style" || tag === "script" || tag === "head")) {
+      i = skipUntil(`</${tag}`, i);
+      const close = html.indexOf(">", i);
+      i = close === -1 ? n : close + 1;
+      continue;
+    }
 
-  // Strip remaining tags
-  text = text.replace(/<[^>]+>/g, "");
+    if (/^h[1-6]$/.test(tag) || tag === "a") {
+      if (!closing) {
+        if (stack.length >= MAX_OPEN) continue;
+        const attr = (name: string) =>
+          new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, "i").exec(raw)?.[1];
+        stack.push({
+          tag,
+          href: attr("href"),
+          button: /\bbutton\b/i.test(attr("class") ?? ""),
+          start: out.length,
+        });
+        continue;
+      }
+      let idx = stack.length - 1;
+      while (idx >= 0 && stack[idx].tag !== tag) idx--;
+      if (idx === -1) continue;
+      const [open] = stack.splice(idx);
+      const inner = out.splice(open.start).join("");
+      const clean = decodeEntities(inner).replace(/\s+/g, " ").trim();
+      if (tag === "h1") {
+        out.push(`\n${clean.toUpperCase()}\n${"=".repeat(Math.min(clean.length, 60))}\n\n`);
+      } else if (tag !== "a") {
+        out.push(`\n${clean}\n${"-".repeat(Math.min(clean.length, 40))}\n\n`);
+      } else if (open.href && open.button) {
+        out.push(`\n[ ${clean} ] → ${open.href}\n`);
+      } else if (open.href && clean !== open.href && `mailto:${clean}` !== open.href) {
+        out.push(`${clean} (${open.href})`);
+      } else {
+        out.push(clean);
+      }
+      continue;
+    }
 
-  // Decode HTML entities
-  text = text
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&middot;/g, "·")
-    .replace(/&copy;/g, "©")
-    .replace(/&mdash;/g, "—")
-    .replace(/&ndash;/g, "–")
-    .replace(/&rarr;/g, "→")
-    .replace(/&bull;/g, "•")
-    .replace(/&#\d+;/g, (m) => String.fromCharCode(parseInt(m.slice(2, -1))));
+    switch (tag) {
+      case "li":
+        out.push(closing ? "\n" : "  - ");
+        break;
+      case "ul":
+      case "ol":
+      case "br":
+      case "div":
+      case "tr":
+        if (tag === "br" || closing) out.push("\n");
+        break;
+      case "p":
+        if (closing) out.push("\n\n");
+        break;
+      case "td":
+        if (closing) out.push("  ");
+        break;
+      case "hr":
+        out.push("\n────────────────────────────────\n");
+        break;
+      case "img": {
+        const alt = /\balt\s*=\s*"([^"]*)"/i.exec(raw)?.[1];
+        if (alt) out.push(`[${alt}]`);
+        break;
+      }
+    }
+  }
 
-  // Clean up whitespace
-  text = text
+  return decodeEntities(out.join(""))
     .split("\n")
     .map((line) => line.replace(/[ \t]+/g, " ").trim())
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
 
-  return text;
+const ENTITIES: Record<string, string> = {
+  nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'",
+  middot: "·", copy: "©", mdash: "—", ndash: "–", rarr: "→", bull: "•",
+};
+
+function decodeEntities(text: string): string {
+  return text.replace(/&(#\d{1,7}|[a-z]{2,8}|#39);/gi, (m, name: string) => {
+    if (name.startsWith("#") && name !== "#39") {
+      const code = Number(name.slice(1));
+      return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : m;
+    }
+    return ENTITIES[name.toLowerCase()] ?? m;
+  });
 }

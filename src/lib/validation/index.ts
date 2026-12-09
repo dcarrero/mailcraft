@@ -47,6 +47,55 @@ export const brandKitUpdateSchema = brandKitSchema.partial();
 
 const BLOCK_TYPES = BLOCK_DEFINITIONS.map((d) => d.type) as [string, ...string[]];
 
+// Size limits per field. Markdown and code have super-linear parsing
+// worst cases, so they get the tightest budget.
+const TEXT_LIMITS: Record<string, number> = {
+  html: 50_000,
+  code: 20_000,
+  content: 20_000,
+};
+const DEFAULT_TEXT_LIMIT = 5_000;
+const MAX_ABS_NUMBER = 100_000;
+
+/**
+ * Every value inside a block (other than child blocks) must be a bounded
+ * string, a finite number in range, a boolean, or a small array/object of
+ * those. This keeps hostile numbers (e.g. a billion stars) and huge strings
+ * away from the renderer.
+ */
+function checkBlockValue(
+  value: unknown,
+  key: string,
+  path: (string | number)[],
+  ctx: z.RefinementCtx,
+  depth: number
+): void {
+  const fail = (message: string) => ctx.addIssue({ code: "custom", message, path });
+  if (value === null || value === undefined || typeof value === "boolean") return;
+  if (typeof value === "string") {
+    const limit = TEXT_LIMITS[key] ?? DEFAULT_TEXT_LIMIT;
+    if (value.length > limit) fail(`Too long (max ${limit} characters)`);
+    return;
+  }
+  if (typeof value === "number") {
+    if (!Number.isFinite(value) || Math.abs(value) > MAX_ABS_NUMBER) fail("Number out of range");
+    return;
+  }
+  if (depth > 4) return fail("Value is nested too deeply");
+  if (Array.isArray(value)) {
+    if (value.length > 100) return fail("Too many items (max 100)");
+    value.forEach((v, i) => checkBlockValue(v, key, [...path, i], ctx, depth + 1));
+    return;
+  }
+  if (typeof value === "object") {
+    const entries = Object.entries(value);
+    if (entries.length > 50) return fail("Too many properties");
+    for (const [k, v] of entries) checkBlockValue(v, k, [...path, k], ctx, depth + 1);
+    return;
+  }
+  fail("Invalid value");
+}
+
 // Blocks are checked structurally here; the renderer never executes their
 // content, so this is about shape and size, not about code injection.
 const blockSchema: z.ZodType<unknown> = z.lazy(() =>
@@ -54,6 +103,7 @@ const blockSchema: z.ZodType<unknown> = z.lazy(() =>
     .object({
       id: z.string().min(1).max(64),
       type: z.enum(BLOCK_TYPES),
+      maxStars: z.number().int().min(1).max(10).optional(),
       blocks: z.array(blockSchema).max(100).optional(),
       columns: z
         .array(z.object({ width: z.string().max(20), blocks: z.array(blockSchema).max(100) }).loose())
@@ -61,6 +111,12 @@ const blockSchema: z.ZodType<unknown> = z.lazy(() =>
         .optional(),
     })
     .loose()
+    .superRefine((block, ctx) => {
+      for (const [key, value] of Object.entries(block)) {
+        if (key === "blocks" || key === "columns") continue;
+        checkBlockValue(value, key, [key], ctx, 0);
+      }
+    })
 );
 
 export const emailDocumentSchema = z.object({
@@ -73,6 +129,10 @@ export const emailDocumentSchema = z.object({
     })
     .loose(),
   blocks: z.array(blockSchema).max(500),
+}).superRefine((doc, ctx) => {
+  if (JSON.stringify(doc).length > 500_000) {
+    ctx.addIssue({ code: "custom", message: "Document is too large (max 500 KB)", path: [] });
+  }
 });
 
 /** First validation message, for `{ error }` responses. */

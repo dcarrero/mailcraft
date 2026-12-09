@@ -6,7 +6,7 @@
 
 [Changelog](CHANGELOG.md) · [Seguridad](SECURITY.md) · [Contribuir](CONTRIBUTING.md) · [English](README.md)
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-0.9.0-E85D3A) ![Licencia: AGPL-3.0](https://img.shields.io/badge/licencia-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-0.9.1-E85D3A) ![Licencia: AGPL-3.0](https://img.shields.io/badge/licencia-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 
 </div>
 
@@ -110,7 +110,7 @@ docker build -t mailcraft --build-arg NEXT_PUBLIC_SITE_URL=https://tu-dominio.co
 docker run -p 3000:3000 --env-file .env mailcraft
 ```
 
-La imagen se ejecuta sin privilegios de root y aplica las migraciones al arrancar. Sirve igual para Coolify, Dokploy o cualquier plataforma de contenedores.
+Ponla detrás de un proxy inverso (Easypanel, Coolify y Dokploy ya lo hacen): la app se fía del `X-Forwarded-For` del proxy para los límites por IP. La imagen se ejecuta sin privilegios de root, tiene comprobación de salud y aplica las migraciones al arrancar. Sirve igual para Coolify, Dokploy o cualquier plataforma de contenedores.
 
 ### Node.js
 

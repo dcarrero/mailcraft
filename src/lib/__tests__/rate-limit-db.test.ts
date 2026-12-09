@@ -3,19 +3,44 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // In-memory stand-in for the RateLimitEvent table
 const events: { key: string; createdAt: Date }[] = [];
 
-vi.mock("@/lib/db", () => ({
-  prisma: {
-    rateLimitEvent: {
-      count: async ({ where }: { where: { key: string; createdAt: { gte: Date } } }) =>
-        events.filter((e) => e.key === where.key && e.createdAt >= where.createdAt.gte).length,
-      createMany: async ({ data }: { data: { key: string }[] }) => {
-        for (const d of data) events.push({ key: d.key, createdAt: new Date() });
-        return { count: data.length };
-      },
-      deleteMany: async () => ({ count: 0 }),
+const locked: string[][] = [];
+
+vi.mock("@/lib/db", () => {
+  // Async gaps make concurrent calls interleave, like a real database
+  const tick = () => new Promise((r) => setTimeout(r, 1));
+  const rateLimitEvent = {
+    count: async ({ where }: { where: { key: string; createdAt: { gte: Date } } }) => {
+      await tick();
+      return events.filter((e) => e.key === where.key && e.createdAt >= where.createdAt.gte).length;
     },
-  },
-}));
+    createMany: async ({ data }: { data: { key: string }[] }) => {
+      await tick();
+      for (const d of data) events.push({ key: d.key, createdAt: new Date() });
+      return { count: data.length };
+    },
+    deleteMany: async () => ({ count: 0 }),
+  };
+  // Advisory locks stand-in: transactions run one at a time
+  let queue: Promise<unknown> = Promise.resolve();
+  return {
+    prisma: {
+      rateLimitEvent,
+      $transaction: (fn: (tx: unknown) => Promise<unknown>) => {
+        const keys: string[] = [];
+        const tx = {
+          rateLimitEvent,
+          $executeRaw: async (_s: TemplateStringsArray, key: string) => {
+            keys.push(key);
+            return 1;
+          },
+        };
+        const run = queue.then(() => fn(tx)).finally(() => locked.push(keys));
+        queue = run.catch(() => {});
+        return run;
+      },
+    },
+  };
+});
 
 const { consumeRateLimits, getClientIp, envLimit } = await import("../rate-limit-db");
 
@@ -51,6 +76,22 @@ describe("consumeRateLimits", () => {
     expect(events.filter((e) => e.key === key)).toHaveLength(1);
   });
 
+  it("cannot be bypassed with concurrent requests", async () => {
+    const rule = { key: "magic:email:burst@x.y", max: 3, windowMs: 15 * MIN };
+    const results = await Promise.all(Array.from({ length: 30 }, () => consumeRateLimits([rule])));
+    expect(results.filter((r) => r === null)).toHaveLength(3);
+    expect(events.filter((e) => e.key === rule.key)).toHaveLength(3);
+  });
+
+  it("locks every key, sorted", async () => {
+    locked.length = 0;
+    await consumeRateLimits([
+      { key: "magic:ip:1", max: 5, windowMs: MIN },
+      { key: "magic:email:a", max: 5, windowMs: MIN },
+    ]);
+    expect(locked[0]).toEqual(["rl:magic:email:a", "rl:magic:ip:1"]);
+  });
+
   it("enforces the global cap across different emails and IPs", async () => {
     const global = { key: "magic:global", max: 2, windowMs: MIN };
     expect(await consumeRateLimits([{ key: "magic:email:1", max: 3, windowMs: MIN }, global])).toBeNull();
@@ -66,8 +107,12 @@ describe("consumeRateLimits", () => {
 });
 
 describe("getClientIp", () => {
-  it("prefers X-Real-IP", () => {
-    expect(getClientIp(new Headers({ "x-real-ip": "9.9.9.9", "x-forwarded-for": "1.1.1.1" }))).toBe("9.9.9.9");
+  it("prefers the proxy-appended X-Forwarded-For entry over X-Real-IP", () => {
+    expect(getClientIp(new Headers({ "x-real-ip": "9.9.9.9", "x-forwarded-for": "1.1.1.1" }))).toBe("1.1.1.1");
+  });
+
+  it("falls back to X-Real-IP", () => {
+    expect(getClientIp(new Headers({ "x-real-ip": "9.9.9.9" }))).toBe("9.9.9.9");
   });
 
   it("uses the proxy-appended (last) X-Forwarded-For entry, not the spoofable first one", () => {
