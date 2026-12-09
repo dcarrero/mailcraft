@@ -2,6 +2,14 @@
 
 All notable changes to MailCraft are documented here.
 
+## [0.9.10] — 2026-12-09
+
+### Added
+- **End-to-end tests** with Playwright against the production build and a real database: creating a template, typing text with special characters, preview, saving and reloading, the keyboard in the visual editor, the export dialog, cloning from the gallery, the gallery search, sign-in redirects and the mobile menu. They run in CI on every push and pull request (see CONTRIBUTING.md)
+
+### Accessibility
+- Every text area in the properties panel has an accessible name (content, description, accordion questions and answers), and the accordion's remove buttons are labelled
+
 ## [0.9.9] — 2026-12-09
 
 ### Fixed

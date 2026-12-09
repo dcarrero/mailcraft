@@ -98,6 +98,7 @@ function renderBlockProperties(
         <>
           <PropSection label="Content">
             <textarea
+              aria-label="Content"
               value={block.content}
               onChange={(e) => onUpdate({ content: e.target.value })}
               rows={4}
@@ -229,6 +230,7 @@ function renderBlockProperties(
       return (
         <PropSection label="Markdown Content">
           <textarea
+              aria-label="Markdown Content"
             value={block.content}
             onChange={(e) => onUpdate({ content: e.target.value })}
             rows={8}
@@ -269,6 +271,7 @@ function renderBlockProperties(
           </PropSection>
           <PropSection label="Code">
             <textarea
+              aria-label="Code"
               value={block.code}
               onChange={(e) => onUpdate({ code: e.target.value })}
               rows={8}
@@ -628,6 +631,7 @@ function renderBlockProperties(
         <>
           <PropSection label="Content">
             <textarea
+              aria-label="Content"
               value={block.content}
               onChange={(e) => onUpdate({ content: e.target.value })}
               rows={3}
@@ -672,6 +676,7 @@ function renderBlockProperties(
           <PropSection label="Content">
             <PropInput label="Title" value={block.title} onChange={(v) => onUpdate({ title: String(v) })} />
             <textarea
+              aria-label="Description"
               value={block.description ?? ""}
               onChange={(e) => onUpdate({ description: e.target.value })}
               rows={2}
@@ -849,12 +854,12 @@ function renderBlockProperties(
               <div key={i} className="flex flex-col gap-1 rounded-[var(--radius-sm)] border border-border-muted p-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-medium text-text-muted">Item {i + 1}</span>
-                  <button onClick={() => { const items = block.items.filter((_, j) => j !== i); onUpdate({ items }); }} className="flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-error">
-                    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                  <button type="button" aria-label={`Remove item ${i + 1}`} onClick={() => { const items = block.items.filter((_, j) => j !== i); onUpdate({ items }); }} className="flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-error">
+                    <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                   </button>
                 </div>
-                <input type="text" value={item.title} placeholder="Question..." onChange={(e) => { const items = [...block.items]; items[i] = { ...items[i], title: e.target.value }; onUpdate({ items }); }} className="w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1 text-xs font-medium text-text-primary outline-none focus:border-accent" />
-                <textarea value={item.content} placeholder="Answer..." rows={2} onChange={(e) => { const items = [...block.items]; items[i] = { ...items[i], content: e.target.value }; onUpdate({ items }); }} className="w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1 text-xs text-text-primary outline-none focus:border-accent" />
+                <input type="text" aria-label={`Question ${i + 1}`} value={item.title} placeholder="Question..." onChange={(e) => { const items = [...block.items]; items[i] = { ...items[i], title: e.target.value }; onUpdate({ items }); }} className="w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1 text-xs font-medium text-text-primary outline-none focus:border-accent" />
+                <textarea aria-label={`Answer ${i + 1}`} value={item.content} placeholder="Answer..." rows={2} onChange={(e) => { const items = [...block.items]; items[i] = { ...items[i], content: e.target.value }; onUpdate({ items }); }} className="w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1 text-xs text-text-primary outline-none focus:border-accent" />
               </div>
             ))}
             <button onClick={() => onUpdate({ items: [...block.items, { title: "", content: "" }] })} className="flex items-center justify-center gap-1 rounded-[var(--radius-sm)] border border-dashed border-border py-1 text-[10px] text-text-muted hover:border-accent hover:text-accent">+ Add item</button>
@@ -885,6 +890,7 @@ function renderBlockProperties(
       return (
         <PropSection label="HTML Code">
           <textarea
+              aria-label="HTML Code"
             value={block.html}
             onChange={(e) => onUpdate({ html: e.target.value })}
             rows={10}
@@ -1018,6 +1024,7 @@ function FooterProperties({
       </PropSection>
       <PropSection label="Content">
         <textarea
+              aria-label="Content"
           value={block.text ?? ""}
           onChange={(e) => onUpdate({ text: e.target.value })}
           rows={3}

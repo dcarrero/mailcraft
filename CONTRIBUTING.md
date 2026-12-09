@@ -30,6 +30,20 @@ npm run build
 
 All three must pass. Add tests for new behaviour, especially anything that touches rendering, authentication or server actions.
 
+### End-to-end tests
+
+The Playwright tests in `e2e/` drive the production build in Chromium: creating and editing templates, the keyboard, the preview, export, the gallery and the mobile menu. They need a **disposable** PostgreSQL database, because they create a test user and templates in it:
+
+```bash
+export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/mailcraft_e2e
+node scripts/migrate.mjs prisma/migrations
+npm run build
+npx playwright install chromium   # once
+npm run test:e2e
+```
+
+CI runs them on every push and pull request.
+
 ## Conventions
 
 - **Code, comments and UI text in English.**
