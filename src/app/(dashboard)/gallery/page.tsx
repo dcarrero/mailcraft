@@ -4,6 +4,8 @@ import { TemplateCard } from "@/components/gallery/template-card";
 import { CategoryFilter } from "@/components/gallery/category-filter";
 import Link from "next/link";
 
+export const metadata = { title: "Template gallery" };
+
 const PER_PAGE = 9;
 
 interface GalleryPageProps {
@@ -91,15 +93,16 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
                 {page > 1 ? (
                   <Link
                     href={pageUrl(page - 1)}
+                    aria-label="Previous page"
                     className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] text-sm text-text-secondary hover:bg-border-muted"
                   >
-                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M15 18l-6-6 6-6" />
                     </svg>
                   </Link>
                 ) : (
-                  <span className="flex h-8 w-8 items-center justify-center text-text-muted/30">
-                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center text-text-muted/30">
+                    <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M15 18l-6-6 6-6" />
                     </svg>
                   </span>
@@ -110,6 +113,8 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
                   <Link
                     key={p}
                     href={pageUrl(p)}
+                    aria-label={`Page ${p}`}
+                    aria-current={p === page ? "page" : undefined}
                     className={`flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] text-sm font-medium transition-colors ${
                       p === page
                         ? "bg-accent text-white"
@@ -124,15 +129,16 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
                 {page < totalPages ? (
                   <Link
                     href={pageUrl(page + 1)}
+                    aria-label="Next page"
                     className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] text-sm text-text-secondary hover:bg-border-muted"
                   >
-                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M9 18l6-6-6-6" />
                     </svg>
                   </Link>
                 ) : (
-                  <span className="flex h-8 w-8 items-center justify-center text-text-muted/30">
-                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center text-text-muted/30">
+                    <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M9 18l6-6-6-6" />
                     </svg>
                   </span>
@@ -153,10 +159,11 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
 
 function SearchBox({ defaultValue, category }: { defaultValue: string; category: string }) {
   return (
-    <form action="/gallery" method="GET">
+    <form action="/gallery" method="GET" role="search">
       {category !== "all" && <input type="hidden" name="category" value={category} />}
       <div className="flex w-60 items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-2 shadow-sm">
         <svg
+          aria-hidden="true"
           className="h-4 w-4 shrink-0 text-text-muted"
           viewBox="0 0 24 24"
           fill="none"
@@ -167,8 +174,9 @@ function SearchBox({ defaultValue, category }: { defaultValue: string; category:
           <path d="M21 21l-4.35-4.35" />
         </svg>
         <input
-          type="text"
+          type="search"
           name="q"
+          aria-label="Search templates"
           defaultValue={defaultValue}
           placeholder="Search templates..."
           className="w-full bg-transparent text-sm text-text-primary outline-none placeholder:text-text-muted"

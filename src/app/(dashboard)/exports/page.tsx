@@ -2,6 +2,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
 
+export const metadata = { title: "Exports" };
+
 const DESTINATION_LABELS: Record<string, string> = {
   HTML_DOWNLOAD: "HTML Download",
   GMAIL_DRAFT: "Gmail Draft",
@@ -16,7 +18,7 @@ const DESTINATION_LABELS: Record<string, string> = {
 
 const STATUS_STYLES: Record<string, { bg: string; text: string }> = {
   SUCCESS: { bg: "bg-success-light", text: "text-success" },
-  PENDING: { bg: "bg-warning-light", text: "text-[#CA8A04]" },
+  PENDING: { bg: "bg-warning-light", text: "text-[#A16207]" },
   FAILED: { bg: "bg-error-light", text: "text-error" },
 };
 
@@ -68,16 +70,16 @@ export default async function ExportsPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border bg-border-muted/30">
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">
                     Template
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">
                     Destination
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-muted">
                     Date
                   </th>
                 </tr>

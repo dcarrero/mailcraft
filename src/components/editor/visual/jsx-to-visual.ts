@@ -247,7 +247,7 @@ function elementToBlock(el: React.ReactElement): EmailBlock | null {
         type: "button",
         text: text || "Button",
         href: (props.href as string) ?? "#",
-        backgroundColor: (style.backgroundColor as string) ?? "#E85D3A",
+        backgroundColor: (style.backgroundColor as string) ?? "#B8401F",
         color: (style.color as string) ?? "#FFFFFF",
         borderRadius: parseNum(style.borderRadius) ?? 6,
         fontSize: parseNum(style.fontSize) ?? 14,

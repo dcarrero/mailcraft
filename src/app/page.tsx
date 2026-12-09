@@ -5,7 +5,7 @@ export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col">
       {/* ── Navigation ── */}
-      <nav className="mx-auto flex w-full max-w-[1120px] items-center justify-between px-6 py-5 lg:px-0">
+      <nav aria-label="Main" className="mx-auto flex w-full max-w-[1120px] items-center justify-between px-6 py-5 lg:px-0">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-accent">
             <svg
@@ -45,6 +45,7 @@ export default function LandingPage() {
         </div>
       </nav>
 
+      <main id="main" tabIndex={-1} className="focus:outline-none">
       {/* ── Hero ── */}
       <section className="mx-auto w-full max-w-[1120px] px-6 pt-16 pb-20 lg:px-0 lg:pt-24 lg:pb-28">
         <div className="max-w-2xl">
@@ -493,6 +494,8 @@ export default function LandingPage() {
           </Link>
         </div>
       </section>
+
+      </main>
 
       {/* ── Footer ── */}
       <footer className="border-t border-border-muted">

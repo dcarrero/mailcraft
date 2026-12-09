@@ -6,8 +6,10 @@ export function PreviewPanel() {
   const [mode, setMode] = useState<"desktop" | "mobile">("desktop");
 
   return (
-    <div className="flex gap-1">
+    <div role="group" aria-label="Preview width" className="flex gap-1">
       <button
+        type="button"
+        aria-pressed={mode === "desktop"}
         onClick={() => {
           setMode("desktop");
           const container = document.getElementById("preview-container");
@@ -21,6 +23,7 @@ export function PreviewPanel() {
         }`}
       >
         <svg
+          aria-hidden="true"
           className="h-3.5 w-3.5"
           viewBox="0 0 24 24"
           fill="none"
@@ -33,6 +36,8 @@ export function PreviewPanel() {
         Desktop
       </button>
       <button
+        type="button"
+        aria-pressed={mode === "mobile"}
         onClick={() => {
           setMode("mobile");
           const container = document.getElementById("preview-container");
@@ -46,6 +51,7 @@ export function PreviewPanel() {
         }`}
       >
         <svg
+          aria-hidden="true"
           className="h-3.5 w-3.5"
           viewBox="0 0 24 24"
           fill="none"

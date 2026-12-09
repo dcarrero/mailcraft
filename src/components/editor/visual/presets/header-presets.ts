@@ -39,7 +39,7 @@ export const HEADER_PRESETS: HeaderPreset[] = [
       alignment: "center",
       title: "Company Name",
       subtitle: "Your tagline here",
-      backgroundColor: "#E85D3A",
+      backgroundColor: "#B8401F",
     },
   },
   {

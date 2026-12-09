@@ -26,7 +26,7 @@ const VisualEditor = dynamic(
 
 const CodeViewer = dynamic(
   () => import("./code-viewer").then((m) => ({ default: m.CodeViewer })),
-  { ssr: false, loading: () => <div className="flex h-full items-center justify-center bg-[#1E1E1E] text-xs text-[#666]">Loading...</div> }
+  { ssr: false, loading: () => <div className="flex h-full items-center justify-center bg-[#1E1E1E] text-xs text-[#A3A3A3]">Loading...</div> }
 );
 
 type CenterTab = "visual" | "preview" | "jsx" | "html" | "text";
@@ -174,6 +174,11 @@ export function TemplateEditor({
 
   return (
     <div className="flex h-full w-full flex-col">
+      {/* The editor needs room: on small screens, say so instead of a broken layout */}
+      <div role="note" className="border-b border-border bg-warning-light px-4 py-2 text-xs text-warning lg:hidden">
+        The editor is designed for screens at least 1024 px wide. On a small screen you can still
+        preview and export, but editing works best on a desktop.
+      </div>
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-2">
         <div className="flex items-center gap-3">
@@ -194,12 +199,15 @@ export function TemplateEditor({
 
         <div className="flex items-center gap-2">
           {/* Center tabs */}
-          <div className="flex rounded-[var(--radius-sm)] border border-border">
+          <div role="tablist" aria-label="Editor views" className="flex rounded-[var(--radius-sm)] border border-border">
             {TABS.map((t) => (
               <button
                 key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={centerTab === t.id}
                 onClick={() => setCenterTab(t.id)}
-                className={`px-3 py-1.5 text-[11px] font-medium transition-colors ${
+                className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                   centerTab === t.id
                     ? "bg-accent-light text-accent"
                     : "text-text-muted hover:text-text-secondary"
@@ -220,6 +228,7 @@ export function TemplateEditor({
                 </div>
               )}
               <select
+                aria-label="Brand kit"
                 value={selectedBrandKitId ?? ""}
                 onChange={async (e) => {
                   const kitId = e.target.value || null;
@@ -232,7 +241,7 @@ export function TemplateEditor({
                     setSaveError("Could not change the brand kit. Your session may have expired.");
                   }
                 }}
-                className="rounded-[var(--radius-sm)] border border-border bg-transparent px-2 py-1.5 text-[11px] text-text-secondary outline-none"
+                className="rounded-[var(--radius-sm)] border border-border bg-transparent px-2 py-1.5 text-xs text-text-secondary"
               >
                 <option value="">No brand kit</option>
                 {brandKits.map((k) => (
@@ -328,7 +337,7 @@ export function TemplateEditor({
                 <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
               </svg>
               <span className="font-mono text-xs text-[#CCC]">Generated React Email JSX</span>
-              {compiling && <span className="ml-auto text-[10px] text-[#666]">Compiling...</span>}
+              {compiling && <span className="ml-auto text-[10px] text-[#A3A3A3]">Compiling...</span>}
             </div>
             <div className="min-h-0 flex-1 overflow-hidden">
               <CodeViewer value={jsx} language="typescript" />
@@ -340,7 +349,7 @@ export function TemplateEditor({
           <div className="flex flex-1 flex-col overflow-hidden">
             <div className="flex items-center gap-2 border-b border-[#333] bg-[#1E1E1E] px-4 py-2">
               <span className="font-mono text-xs text-[#CCC]">Compiled HTML output</span>
-              {compiling && <span className="ml-auto text-[10px] text-[#666]">Compiling...</span>}
+              {compiling && <span className="ml-auto text-[10px] text-[#A3A3A3]">Compiling...</span>}
             </div>
             <div className="min-h-0 flex-1 overflow-hidden">
               <CodeViewer value={html ?? (compiling ? "Compiling..." : "No HTML yet. Add blocks to generate.")} language="html" />
@@ -368,7 +377,7 @@ export function TemplateEditor({
 function SaveStatusBadge({ status }: { status: "saved" | "unsaved" | "saving" | "error" }) {
   const config = {
     saved: { bg: "bg-success-light", text: "text-success", label: "Saved" },
-    unsaved: { bg: "bg-warning-light", text: "text-[#CA8A04]", label: "Unsaved" },
+    unsaved: { bg: "bg-warning-light", text: "text-[#A16207]", label: "Unsaved" },
     saving: { bg: "bg-info-light", text: "text-info", label: "Saving..." },
     error: { bg: "bg-error-light", text: "text-error", label: "Save failed" },
   }[status];

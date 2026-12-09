@@ -2,6 +2,26 @@
 
 All notable changes to MailCraft are documented here.
 
+## [0.9.4] — 2026-12-09
+
+Accessibility release (WCAG 2.2 AA review).
+
+### Changed
+- **New accent color** `#B8401F` (hover `#9A3418`), replacing `#E85D3A`: white text on it now reaches 5.5:1 contrast (it was 3.5:1). Success, warning and error colors darkened to pass 4.5:1 too. New blocks and templates use the new accent by default; existing templates keep their colors
+
+### Accessibility
+- **Visual editor without a mouse**: blocks can be focused with Tab, moved between with the arrow keys, selected with Enter, edited with Enter or F2, reordered with Alt+arrows and deleted with Delete. Blocks also get "Move up" and "Move down" buttons, and the drag handle works with the keyboard
+- **Dialogs** (export, new template) use the native `<dialog>`: focus stays inside, Escape and a backdrop click close them, and focus returns to the button that opened them
+- **Visible focus** on every control (2 px outline), including fields that used to hide it
+- **Labels** for every field in the properties panel, brand kit form, sign-in, search and new template; switches with `role="switch"`, alignment and filters with their pressed state, tabs with `role="tab"`
+- **Names** for every icon-only button and link (back, close, edit, delete, pagination…); decorative icons hidden from screen readers
+- **Status messages** (saved, errors, export results) are announced
+- **Mobile**: the sidebar becomes a menu drawer below 768 px; the editor explains that it needs a wider screen
+- **Structure**: a "Skip to content" link, a `<main>` landmark on every page, a title per page, headings in the editor and properties panel, `aria-current` in the navigation, `scope` on table headers
+- **Target size**: block toolbar, list controls, color pickers and switches are at least 24×24 px
+- Gallery preview iframes no longer add tab stops; hidden card actions appear on keyboard focus
+- Respects `prefers-reduced-motion`
+
 ## [0.9.3] — 2026-12-09
 
 ### Security

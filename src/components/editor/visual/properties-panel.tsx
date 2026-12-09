@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import {
   EmailBlock,
   HeaderBlock,
@@ -45,12 +47,12 @@ export function PropertiesPanel({ block, breadcrumb, onUpdate, onClose }: Proper
       <div className="flex flex-col border-b border-border">
         <div className="flex items-center justify-between px-4 py-2.5">
           <div className="flex items-center gap-1.5">
-            <span className="text-[13px] font-semibold text-text-primary">
+            <h2 className="text-[13px] font-semibold text-text-primary">
               {blockLabel} Block
-            </span>
+            </h2>
           </div>
-          <button onClick={onClose} className="text-text-muted hover:text-text-primary">
-            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <button onClick={onClose} aria-label="Close properties" className="flex h-7 w-7 items-center justify-center rounded text-text-muted hover:text-text-primary">
+            <svg aria-hidden="true" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
@@ -182,7 +184,7 @@ function renderBlockProperties(
           </PropSection>
           <PropSection label="Style">
             <PropRow>
-              <PropColor label="Color" value={block.color ?? "#E85D3A"} onChange={(v) => onUpdate({ color: v })} />
+              <PropColor label="Color" value={block.color ?? "#B8401F"} onChange={(v) => onUpdate({ color: v })} />
               <PropInputUnit label="Size" value={block.fontSize ?? 14} units={["px"]} onChange={(v) => onUpdate({ fontSize: typeof v === "number" ? v : 14 })} />
             </PropRow>
             <PropToggle
@@ -327,7 +329,7 @@ function renderBlockProperties(
           </PropSection>
           <PropSection label="Colors">
             <PropRow>
-              <PropColor label="Background" value={block.backgroundColor ?? "#E85D3A"} onChange={(v) => onUpdate({ backgroundColor: v })} />
+              <PropColor label="Background" value={block.backgroundColor ?? "#B8401F"} onChange={(v) => onUpdate({ backgroundColor: v })} />
               <PropColor label="Text" value={block.color ?? "#FFFFFF"} onChange={(v) => onUpdate({ color: v })} />
             </PropRow>
           </PropSection>
@@ -583,7 +585,7 @@ function renderBlockProperties(
                   <span className="text-[10px] font-medium text-text-muted">Row {ri + 1}</span>
                   <button
                     onClick={() => onUpdate({ rows: block.rows.filter((_, i) => i !== ri) })}
-                    className="rounded p-0.5 text-text-muted hover:text-error"
+                    className="flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-error"
                   >
                     <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                   </button>
@@ -638,7 +640,7 @@ function renderBlockProperties(
           </PropSection>
           <PropSection label="Style">
             <PropRow>
-              <PropColor label="Accent" value={block.accentColor ?? "#E85D3A"} onChange={(v) => onUpdate({ accentColor: v })} />
+              <PropColor label="Accent" value={block.accentColor ?? "#B8401F"} onChange={(v) => onUpdate({ accentColor: v })} />
               <PropInputUnit label="Font Size" value={block.fontSize ?? 16} units={["px"]} onChange={(v) => onUpdate({ fontSize: typeof v === "number" ? v : 16 })} />
             </PropRow>
           </PropSection>
@@ -684,7 +686,7 @@ function renderBlockProperties(
           <PropSection label="Button">
             <PropInput label="Text" value={block.buttonText ?? ""} onChange={(v) => onUpdate({ buttonText: String(v) })} />
             <PropInput label="URL" value={block.buttonUrl ?? ""} onChange={(v) => onUpdate({ buttonUrl: String(v) })} />
-            <PropColor label="Color" value={block.buttonColor ?? "#E85D3A"} onChange={(v) => onUpdate({ buttonColor: v })} />
+            <PropColor label="Color" value={block.buttonColor ?? "#B8401F"} onChange={(v) => onUpdate({ buttonColor: v })} />
           </PropSection>
           <PropSection label="Style">
             <PropInputUnit label="Radius" value={block.borderRadius ?? 8} units={["px"]} onChange={(v) => onUpdate({ borderRadius: typeof v === "number" ? v : 8 })} />
@@ -703,7 +705,7 @@ function renderBlockProperties(
           <PropSection label="Button">
             <PropInput label="Text" value={block.buttonText ?? ""} onChange={(v) => onUpdate({ buttonText: String(v) })} />
             <PropInput label="URL" value={block.buttonUrl ?? ""} onChange={(v) => onUpdate({ buttonUrl: String(v) })} />
-            <PropColor label="Color" value={block.buttonColor ?? "#E85D3A"} onChange={(v) => onUpdate({ buttonColor: v })} />
+            <PropColor label="Color" value={block.buttonColor ?? "#B8401F"} onChange={(v) => onUpdate({ buttonColor: v })} />
           </PropSection>
           <PropSection label="Background">
             <PropInput label="Image URL" value={block.imageSrc ?? ""} onChange={(v) => onUpdate({ imageSrc: String(v) })} />
@@ -806,7 +808,7 @@ function renderBlockProperties(
           </PropSection>
           <PropSection label="Style">
             <PropRow>
-              <PropColor label="Bar" value={block.barColor ?? "#E85D3A"} onChange={(v) => onUpdate({ barColor: v })} />
+              <PropColor label="Bar" value={block.barColor ?? "#B8401F"} onChange={(v) => onUpdate({ barColor: v })} />
               <PropColor label="Track" value={block.backgroundColor ?? "#E5E5E3"} onChange={(v) => onUpdate({ backgroundColor: v })} />
             </PropRow>
             <PropInputUnit label="Height" value={block.height ?? 8} units={["px"]} onChange={(v) => onUpdate({ height: typeof v === "number" ? v : 8 })} />
@@ -823,7 +825,7 @@ function renderBlockProperties(
           </PropSection>
           <PropSection label="Style">
             <PropRow>
-              <PropColor label="Background" value={block.backgroundColor ?? "#E85D3A"} onChange={(v) => onUpdate({ backgroundColor: v })} />
+              <PropColor label="Background" value={block.backgroundColor ?? "#B8401F"} onChange={(v) => onUpdate({ backgroundColor: v })} />
               <PropColor label="Text" value={block.textColor ?? "#FFFFFF"} onChange={(v) => onUpdate({ textColor: v })} />
             </PropRow>
             <PropRow>
@@ -840,14 +842,14 @@ function renderBlockProperties(
       return (
         <>
           <PropSection label="Style">
-            <PropColor label="Accent" value={block.accentColor ?? "#E85D3A"} onChange={(v) => onUpdate({ accentColor: v })} />
+            <PropColor label="Accent" value={block.accentColor ?? "#B8401F"} onChange={(v) => onUpdate({ accentColor: v })} />
           </PropSection>
           <PropSection label="Items">
             {block.items.map((item, i) => (
               <div key={i} className="flex flex-col gap-1 rounded-[var(--radius-sm)] border border-border-muted p-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-medium text-text-muted">Item {i + 1}</span>
-                  <button onClick={() => { const items = block.items.filter((_, j) => j !== i); onUpdate({ items }); }} className="rounded p-0.5 text-text-muted hover:text-error">
+                  <button onClick={() => { const items = block.items.filter((_, j) => j !== i); onUpdate({ items }); }} className="flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-error">
                     <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                   </button>
                 </div>
@@ -1098,12 +1100,15 @@ function SocialProperties({
 
 // ─── Primitive Helpers ──────────────────────────────
 
+// Visible focus for composite fields whose inner input hides its outline
+const FOCUS_RING = "focus-within:ring-2 focus-within:ring-accent";
+
 function PropSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
         {label}
-      </span>
+      </h3>
       {children}
     </div>
   );
@@ -1126,18 +1131,21 @@ function PropInput({
   placeholder?: string;
   onChange: (v: string) => void;
 }) {
+  const id = useId();
   return (
     <div className="flex flex-1 flex-col gap-1">
-      {label && <span className="text-[10px] text-text-muted">{label}</span>}
-      <div className="flex items-center rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1">
+      {label && <label htmlFor={id} className="text-[11px] text-text-muted">{label}</label>}
+      <div className={`flex items-center rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1 ${FOCUS_RING}`}>
         <input
+          id={id}
+          aria-label={label ? undefined : placeholder}
           type="text"
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full bg-transparent text-xs text-text-primary outline-none placeholder:text-text-muted/50"
+          className="w-full bg-transparent text-xs text-text-primary outline-none placeholder:text-text-muted"
         />
-        {suffix && <span className="text-[10px] text-text-muted">{suffix}</span>}
+        {suffix && <span className="text-[11px] text-text-muted">{suffix}</span>}
       </div>
     </div>
   );
@@ -1172,6 +1180,7 @@ function PropInputUnit({
   }
 
   const allUnits = allowAuto ? ["auto", ...units] : units;
+  const id = useId();
 
   const handleNumChange = (raw: string) => {
     const n = parseFloat(raw);
@@ -1196,23 +1205,25 @@ function PropInputUnit({
 
   return (
     <div className="flex flex-1 flex-col gap-1">
-      {label && <span className="text-[10px] text-text-muted">{label}</span>}
-      <div className="flex items-center rounded-[var(--radius-sm)] border border-border bg-bg">
+      {label && <label htmlFor={id} className="text-[11px] text-text-muted">{label}</label>}
+      <div className={`flex items-center rounded-[var(--radius-sm)] border border-border bg-bg ${FOCUS_RING}`}>
         {unitPart === "auto" ? (
-          <span className="flex-1 px-2 py-1 text-xs text-text-muted italic">auto</span>
+          <span id={id} className="flex-1 px-2 py-1 text-xs text-text-muted italic">auto</span>
         ) : (
           <input
+            id={id}
             type="text"
             value={numPart}
             placeholder="0"
             onChange={(e) => handleNumChange(e.target.value)}
-            className="w-full flex-1 bg-transparent px-2 py-1 text-xs text-text-primary outline-none placeholder:text-text-muted/50"
+            className="w-full flex-1 bg-transparent px-2 py-1 text-xs text-text-primary outline-none placeholder:text-text-muted"
           />
         )}
         <select
+          aria-label={`${label || "Value"} unit`}
           value={unitPart}
           onChange={(e) => handleUnitChange(e.target.value)}
-          className="cursor-pointer border-l border-border bg-transparent px-1 py-1 text-[10px] text-text-muted outline-none"
+          className="h-6 cursor-pointer border-l border-border bg-transparent px-1 text-[11px] text-text-muted outline-none"
         >
           {allUnits.map((u) => (
             <option key={u} value={u}>{u}</option>
@@ -1236,13 +1247,15 @@ function PropSelect({
   optionLabels?: string[];
   onChange: (v: string) => void;
 }) {
+  const id = useId();
   return (
     <div className="flex flex-1 flex-col gap-1">
-      {label && <span className="text-[10px] text-text-muted">{label}</span>}
+      {label && <label htmlFor={id} className="text-[11px] text-text-muted">{label}</label>}
       <select
+        id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1 text-xs text-text-primary outline-none"
+        className="rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1 text-xs text-text-primary"
       >
         {options.map((o, i) => (
           <option key={o} value={o}>
@@ -1263,21 +1276,24 @@ function PropColor({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const id = useId();
   return (
     <div className="flex flex-1 flex-col gap-1">
-      {label && <span className="text-[10px] text-text-muted">{label}</span>}
-      <div className="flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1">
+      {label && <label htmlFor={id} className="text-[11px] text-text-muted">{label}</label>}
+      <div className={`flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-border bg-bg px-1.5 py-0.5 ${FOCUS_RING}`}>
         <input
           type="color"
+          aria-label={`${label || "Color"} picker`}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-3.5 w-3.5 cursor-pointer rounded border-0 p-0"
+          className="h-6 w-6 shrink-0 cursor-pointer rounded border-0 p-0"
         />
         <input
+          id={id}
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full bg-transparent font-mono text-[10px] text-text-primary outline-none"
+          className="w-full bg-transparent font-mono text-[11px] text-text-primary outline-none"
         />
       </div>
     </div>
@@ -1293,18 +1309,23 @@ function PropToggle({
   value: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const id = useId();
   return (
     <div className="flex items-center justify-between">
-      <span className="text-[10px] text-text-muted">{label}</span>
+      <span id={id} className="text-[11px] text-text-muted">{label}</span>
       <button
+        type="button"
+        role="switch"
+        aria-checked={value}
+        aria-labelledby={id}
         onClick={() => onChange(!value)}
-        className={`relative h-4 w-7 rounded-full transition-colors ${
-          value ? "bg-accent" : "bg-border"
+        className={`relative h-6 w-10 rounded-full transition-colors ${
+          value ? "bg-accent" : "bg-[#8A8A87]"
         }`}
       >
         <span
-          className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-transform ${
-            value ? "left-3.5" : "left-0.5"
+          className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${
+            value ? "left-5" : "left-1"
           }`}
         />
       </button>
@@ -1320,12 +1341,15 @@ function AlignmentSection({ block, onUpdate }: { block: EmailBlock; onUpdate: (u
         {(["left", "center", "right"] as const).map((a) => (
           <button
             key={a}
+            type="button"
+            aria-label={`Align ${a}`}
+            aria-pressed={align === a}
             onClick={() => onUpdate({ styles: { ...block.styles, textAlign: a } })}
             className={`flex flex-1 items-center justify-center rounded-[var(--radius-sm)] py-1.5 ${
               align === a ? "bg-accent-light text-accent" : "border border-border text-text-muted"
             }`}
           >
-            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg aria-hidden="true" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               {a === "left" && <><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="15" y2="12" /><line x1="3" y1="18" x2="18" y2="18" /></>}
               {a === "center" && <><line x1="3" y1="6" x2="21" y2="6" /><line x1="6" y1="12" x2="18" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /></>}
               {a === "right" && <><line x1="3" y1="6" x2="21" y2="6" /><line x1="9" y1="12" x2="21" y2="12" /><line x1="6" y1="18" x2="21" y2="18" /></>}
@@ -1376,6 +1400,7 @@ function ItemListEditor({
         <div key={i} className="flex items-center gap-1">
           <input
             type="text"
+            aria-label={`Item ${i + 1}`}
             value={item}
             placeholder={placeholder}
             onChange={(e) => updateItem(i, e.target.value)}
@@ -1385,29 +1410,32 @@ function ItemListEditor({
             <button
               onClick={() => moveItem(i, -1)}
               disabled={i === 0}
-              className="rounded p-0.5 text-text-muted hover:text-text-primary disabled:opacity-30"
+              className="flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-text-primary disabled:opacity-30"
               title="Move up"
+              aria-label={`Move item ${i + 1} up`}
             >
-              <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="18 15 12 9 6 15" />
               </svg>
             </button>
             <button
               onClick={() => moveItem(i, 1)}
               disabled={i === items.length - 1}
-              className="rounded p-0.5 text-text-muted hover:text-text-primary disabled:opacity-30"
+              className="flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-text-primary disabled:opacity-30"
               title="Move down"
+              aria-label={`Move item ${i + 1} down`}
             >
-              <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
             <button
               onClick={() => removeItem(i)}
-              className="rounded p-0.5 text-text-muted hover:text-error"
+              className="flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-error"
               title="Remove"
+              aria-label={`Remove item ${i + 1}`}
             >
-              <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </button>
@@ -1456,10 +1484,11 @@ function LinkListEditor({
             <span className="text-[10px] font-medium text-text-muted">Link {i + 1}</span>
             <button
               onClick={() => removeLink(i)}
-              className="rounded p-0.5 text-text-muted hover:text-error"
+              className="flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-error"
               title="Remove"
+              aria-label={`Remove item ${i + 1}`}
             >
-              <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </button>
@@ -1528,10 +1557,11 @@ function SocialLinkListEditor({
             <span className="text-[10px] font-medium capitalize text-text-muted">{link.platform}</span>
             <button
               onClick={() => removeLink(i)}
-              className="rounded p-0.5 text-text-muted hover:text-error"
+              className="flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-error"
               title="Remove"
+              aria-label={`Remove item ${i + 1}`}
             >
-              <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </button>

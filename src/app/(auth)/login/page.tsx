@@ -38,7 +38,7 @@ export default async function LoginPage({
   const initialError = error ? (ERRORS[error] ?? DEFAULT_ERROR) : null;
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
+    <main id="main" tabIndex={-1} className="focus:outline-none flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="mb-8 text-center">

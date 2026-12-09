@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { exportHtml, sendTestEmail } from "@/lib/export/export-actions";
+import { Modal } from "@/components/ui/modal";
 
 type ExportTab = "download" | "test-email";
 
@@ -23,12 +24,10 @@ export function ExportModal({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  if (!open) return null;
-
   async function handleDownloadHtml() {
     setLoading(true);
     setError(null);
-    const result = await exportHtml(templateId);
+    const result = await exportHtml(templateId).catch(() => ({ error: "Export failed. Your session may have expired: reload the page." } as Awaited<ReturnType<typeof exportHtml>>));
     if (result.error) {
       setError(result.error);
     } else if (result.html) {
@@ -45,7 +44,7 @@ export function ExportModal({
   async function handleDownloadText() {
     setLoading(true);
     setError(null);
-    const result = await exportHtml(templateId);
+    const result = await exportHtml(templateId).catch(() => ({ error: "Export failed. Your session may have expired: reload the page." } as Awaited<ReturnType<typeof exportHtml>>));
     if (result.error) {
       setError(result.error);
     } else if (result.text) {
@@ -64,7 +63,7 @@ export function ExportModal({
     setLoading(true);
     setError(null);
     setSuccess(null);
-    const result = await sendTestEmail(templateId);
+    const result = await sendTestEmail(templateId).catch(() => ({ error: "Could not send. Your session may have expired: reload the page." } as Awaited<ReturnType<typeof sendTestEmail>>));
     if (result.error) {
       setError(result.error);
     } else {
@@ -74,25 +73,9 @@ export function ExportModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-      <div className="w-full max-w-md rounded-[var(--radius-md)] border border-border bg-surface shadow-lg">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="text-base font-semibold text-text-primary">
-            Export — {templateName}
-          </h2>
-          <button
-            onClick={onClose}
-            className="text-text-muted hover:text-text-primary"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
-
+    <Modal open={open} onClose={onClose} title={<>Export — {templateName}</>}>
         {/* Tabs */}
-        <div className="flex border-b border-border px-5">
+        <div role="tablist" aria-label="Export options" className="flex border-b border-border px-5">
           {(
             [
               { id: "download", label: "Download", icon: "↓" },
@@ -101,6 +84,11 @@ export function ExportModal({
           ).map((t) => (
             <button
               key={t.id}
+              type="button"
+              role="tab"
+              id={`export-tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls="export-panel"
               onClick={() => { setTab(t.id); setError(null); setSuccess(null); }}
               className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
                 tab === t.id
@@ -114,7 +102,7 @@ export function ExportModal({
         </div>
 
         {/* Content */}
-        <div className="p-5">
+        <div id="export-panel" role="tabpanel" aria-labelledby={`export-tab-${tab}`} className="p-5">
           {tab === "download" && (
             <div className="flex flex-col gap-3">
               <p className="text-sm text-text-secondary">
@@ -129,7 +117,7 @@ export function ExportModal({
                   <p className="text-sm font-medium text-text-primary">HTML file</p>
                   <p className="text-xs text-text-muted">Ready to use in any email platform</p>
                 </div>
-                <svg className="h-5 w-5 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg aria-hidden="true" className="h-5 w-5 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
                 </svg>
               </button>
@@ -142,7 +130,7 @@ export function ExportModal({
                   <p className="text-sm font-medium text-text-primary">Plain text version</p>
                   <p className="text-xs text-text-muted">For email clients that don&apos;t support HTML</p>
                 </div>
-                <svg className="h-5 w-5 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg aria-hidden="true" className="h-5 w-5 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
                 </svg>
               </button>
@@ -153,7 +141,7 @@ export function ExportModal({
             <form onSubmit={handleSendTest} className="flex flex-col gap-3">
               <p className="text-sm text-text-secondary">
                 Send a test email to your account address to preview how it
-                looks in a real inbox. Limited to 20 per day.
+                looks in a real inbox. Daily limits apply.
               </p>
               <button
                 type="submit"
@@ -166,19 +154,20 @@ export function ExportModal({
           )}
 
           {/* Status messages */}
-          {error && (
-            <p className="mt-3 rounded-[var(--radius-sm)] bg-error-light px-3 py-2 text-xs text-error">
-              {error}
-            </p>
-          )}
-          {success && (
-            <p className="mt-3 rounded-[var(--radius-sm)] bg-success-light px-3 py-2 text-xs text-success">
-              {success}
-            </p>
-          )}
+          <div role="status" aria-live="polite">
+            {error && (
+              <p className="mt-3 rounded-[var(--radius-sm)] bg-error-light px-3 py-2 text-xs text-error">
+                {error}
+              </p>
+            )}
+            {success && (
+              <p className="mt-3 rounded-[var(--radius-sm)] bg-success-light px-3 py-2 text-xs text-success">
+                {success}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
 

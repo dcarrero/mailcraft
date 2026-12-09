@@ -19,10 +19,12 @@ export function CategoryFilter() {
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
       {CATEGORIES.map((cat) => (
         <button
           key={cat.value}
+          type="button"
+          aria-pressed={active === cat.value}
           onClick={() => setCategory(cat.value)}
           className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-100 ${
             active === cat.value

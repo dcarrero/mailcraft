@@ -20,17 +20,18 @@
   --color-text-primary: #1A1A1A;
   --color-text-secondary: #4B4B4B;
   --color-text-muted: #6B7280;
+  --radius-full: 9999px;
   --color-text-inverse: #FFFFFF;
 
-  --color-accent: #E85D3A;
-  --color-accent-hover: #D14E2E;
+  --color-accent: #B8401F;
+  --color-accent-hover: #9A3418;
   --color-accent-light: #FEF2EE;
 
-  --color-success: #16A34A;
+  --color-success: #15803D;
   --color-success-light: #F0FDF4;
-  --color-warning: #EAB308;
+  --color-warning: #A16207;
   --color-warning-light: #FEFCE8;
-  --color-error: #DC2626;
+  --color-error: #B91C1C;
   --color-error-light: #FEF2F2;
   --color-info: #2563EB;
   --color-info-light: #EFF6FF;
@@ -91,18 +92,18 @@
   --card-foreground: #1A1A1A;
   --popover: #FFFFFF;
   --popover-foreground: #1A1A1A;
-  --primary: #E85D3A;
+  --primary: #B8401F;
   --primary-foreground: #FFFFFF;
   --secondary: #F0F0EE;
   --secondary-foreground: #1A1A1A;
   --muted: #F0F0EE;
   --muted-foreground: #6B7280;
-  --accent-foreground: #E85D3A;
+  --accent-foreground: #B8401F;
   --destructive: #DC2626;
   --border: #E5E5E3;
   --input: #E5E5E3;
-  --ring: #E85D3A;
-  --chart-1: #E85D3A;
+  --ring: #B8401F;
+  --chart-1: #B8401F;
   --chart-2: #16A34A;
   --chart-3: #2563EB;
   --chart-4: #EAB308;
@@ -110,12 +111,12 @@
   --radius: 0.625rem;
   --sidebar: #FFFFFF;
   --sidebar-foreground: #1A1A1A;
-  --sidebar-primary: #E85D3A;
+  --sidebar-primary: #B8401F;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #FEF2EE;
-  --sidebar-accent-foreground: #E85D3A;
+  --sidebar-accent-foreground: #B8401F;
   --sidebar-border: #E5E5E3;
-  --sidebar-ring: #E85D3A;
+  --sidebar-ring: #B8401F;
 }
 
 body {
@@ -141,6 +142,26 @@ body {
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+}
+
+/* Visible keyboard focus everywhere (WCAG 2.4.7). Unlayered on purpose:
+   it wins over any `outline-none` utility, which only hides the mouse
+   focus ring now. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Respect the system setting to reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -20,6 +20,20 @@ interface EditorCanvasProps {
   onDelete: (id: string) => void;
   onUpdate: (id: string, updates: Partial<EmailBlock>) => void;
   onAddToColumn: (parentId: string, columnIndex: number, blockType: BlockType) => void;
+  /** Move a top-level block one position up (-1) or down (1). */
+  onMove: (id: string, direction: -1 | 1) => void;
+}
+
+const EDITABLE_INLINE = ["text", "heading", "button", "link"];
+
+function blockLabel(type: string) {
+  return type.charAt(0).toUpperCase() + type.slice(1);
+}
+
+/** Move keyboard focus to the block at `index` (top level). */
+function focusBlockAt(index: number) {
+  const nodes = document.querySelectorAll<HTMLElement>("[data-editor-canvas] [data-block-root]");
+  nodes[Math.max(0, Math.min(index, nodes.length - 1))]?.focus();
 }
 
 export function EditorCanvas({
@@ -31,6 +45,7 @@ export function EditorCanvas({
   onDelete,
   onUpdate,
   onAddToColumn,
+  onMove,
 }: EditorCanvasProps) {
   return (
     <div
@@ -51,14 +66,21 @@ export function EditorCanvas({
                 <rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 5 9-5" />
               </svg>
               <p className="text-sm font-medium text-text-secondary">Drag blocks here to start</p>
-              <p className="mt-1 text-xs text-text-muted">or click a block from the sidebar</p>
+              <p className="mt-1 text-xs text-text-muted">or choose a block from the sidebar (click or Enter)</p>
             </div>
           </div>
         ) : (
           <SortableContext items={blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
-            {blocks.map((block) => (
+            <p id="canvas-help" className="sr-only">
+              Use the up and down arrows to move between blocks, Enter to select or edit,
+              Alt with the arrows to reorder, and Delete to remove the selected block.
+            </p>
+            {blocks.map((block, index) => (
               <SortableBlock
                 key={block.id}
+                index={index}
+                total={blocks.length}
+                onMove={onMove}
                 block={block}
                 isSelected={block.id === selectedBlockId}
                 isDropTarget={block.id === dropTargetId}
@@ -79,6 +101,9 @@ export function EditorCanvas({
 }
 
 function SortableBlock({
+  index,
+  total,
+  onMove,
   block,
   isSelected,
   isDropTarget,
@@ -90,6 +115,9 @@ function SortableBlock({
   onUpdate,
   onAddToColumn,
 }: {
+  index: number;
+  total: number;
+  onMove: (id: string, direction: -1 | 1) => void;
   block: EmailBlock;
   isSelected: boolean;
   isDropTarget: boolean;
@@ -116,8 +144,32 @@ function SortableBlock({
 
   const handleDoubleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (["text", "heading", "button", "link"].includes(block.type)) {
+    if (EDITABLE_INLINE.includes(block.type)) {
       setEditing(true);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget || editing) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (isSelected && EDITABLE_INLINE.includes(block.type)) setEditing(true);
+      else onSelect(block.id);
+    } else if (e.key === "F2" && EDITABLE_INLINE.includes(block.type)) {
+      e.preventDefault();
+      onSelect(block.id);
+      setEditing(true);
+    } else if (e.key === "Escape") {
+      onSelect(null);
+    } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.altKey) {
+      e.preventDefault();
+      const dir = e.key === "ArrowUp" ? -1 : 1;
+      if (index + dir < 0 || index + dir >= total) return;
+      onMove(block.id, dir);
+      requestAnimationFrame(() => focusBlockAt(index + dir));
+    } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      focusBlockAt(index + (e.key === "ArrowUp" ? -1 : 1));
     }
   };
 
@@ -136,6 +188,13 @@ function SortableBlock({
     <div
       ref={setNodeRef}
       style={style}
+      data-block-root
+      tabIndex={0}
+      role="button"
+      aria-pressed={isSelected}
+      aria-label={`${blockLabel(block.type)} block, ${index + 1} of ${total}`}
+      aria-describedby="canvas-help"
+      onKeyDown={handleKeyDown}
       className={`group/block relative cursor-pointer ${
         isSelected
           ? "outline outline-2 outline-accent"
@@ -161,6 +220,8 @@ function SortableBlock({
           dragHandleProps={{ attributes, listeners }}
           onDuplicate={() => onDuplicate(block.id)}
           onDelete={() => onDelete(block.id)}
+          onMoveUp={index > 0 ? () => onMove(block.id, -1) : undefined}
+          onMoveDown={index < total - 1 ? () => onMove(block.id, 1) : undefined}
         />
       )}
 
@@ -191,32 +252,48 @@ function BlockToolbar({
   dragHandleProps,
   onDuplicate,
   onDelete,
+  onMoveUp,
+  onMoveDown,
 }: {
   type: string;
   dragHandleProps?: { attributes: ReturnType<typeof useSortable>["attributes"]; listeners: ReturnType<typeof useSortable>["listeners"] };
   onDuplicate: () => void;
   onDelete: () => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
 }) {
+  const btn = "flex h-6 min-w-6 items-center justify-center rounded-t bg-accent px-1.5 text-white";
+  const label = blockLabel(type);
   return (
-    <div className="absolute -top-7 left-0 z-10 flex gap-0.5">
+    <div className="absolute -top-7 left-0 z-10 flex gap-1">
       {dragHandleProps && (
-        <button {...dragHandleProps.attributes} {...dragHandleProps.listeners} className="flex cursor-grab items-center rounded-t bg-accent px-1.5 py-1 active:cursor-grabbing" title="Drag">
-          <svg className="h-3 w-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <button {...dragHandleProps.attributes} {...dragHandleProps.listeners} className={`${btn} cursor-grab active:cursor-grabbing`} aria-label={`Drag ${label} block`} title="Drag">
+          <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" />
           </svg>
         </button>
       )}
-      <button onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className="flex items-center rounded-t bg-accent px-1.5 py-1" title="Duplicate">
-        <svg className="h-3 w-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      {onMoveUp && (
+        <button onClick={(e) => { e.stopPropagation(); onMoveUp(); }} className={btn} aria-label={`Move ${label} block up`} title="Move up">
+          <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+        </button>
+      )}
+      {onMoveDown && (
+        <button onClick={(e) => { e.stopPropagation(); onMoveDown(); }} className={btn} aria-label={`Move ${label} block down`} title="Move down">
+          <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M19 12l-7 7-7-7" /></svg>
+        </button>
+      )}
+      <button onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className={btn} aria-label={`Duplicate ${label} block`} title="Duplicate">
+        <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
         </svg>
       </button>
-      <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="flex items-center rounded-t bg-accent px-1.5 py-1" title="Delete">
-        <svg className="h-3 w-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className={btn} aria-label={`Delete ${label} block`} title="Delete">
+        <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
         </svg>
       </button>
-      <span className="flex items-center rounded-t bg-accent/80 px-2 py-1 text-[10px] font-medium text-white capitalize">
+      <span aria-hidden="true" className="flex items-center rounded-t bg-accent px-2 text-[11px] font-medium text-white capitalize">
         {type}
       </span>
     </div>
@@ -427,23 +504,23 @@ function SortableColumnChild({
       )}
 
       {isSelected && !editing && (
-        <div className="absolute -top-6 right-0 z-20 flex gap-0.5">
-          <button {...attributes} {...listeners} className="flex cursor-grab items-center rounded-t bg-accent px-1 py-0.5 active:cursor-grabbing" title="Drag">
-            <svg className="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <div className="absolute -top-7 right-0 z-20 flex gap-1">
+          <button {...attributes} {...listeners} className="flex h-6 min-w-6 cursor-grab items-center justify-center rounded-t bg-accent px-1 active:cursor-grabbing" aria-label={`Drag ${blockLabel(block.type)} block`} title="Drag">
+            <svg aria-hidden="true" className="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" />
             </svg>
           </button>
-          <button onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className="flex items-center rounded-t bg-accent px-1 py-0.5" title="Duplicate">
-            <svg className="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <button onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className="flex h-6 min-w-6 items-center justify-center rounded-t bg-accent px-1" aria-label={`Duplicate ${blockLabel(block.type)} block`} title="Duplicate">
+            <svg aria-hidden="true" className="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
             </svg>
           </button>
-          <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="flex items-center rounded-t bg-accent px-1 py-0.5" title="Delete">
-            <svg className="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="flex h-6 min-w-6 items-center justify-center rounded-t bg-accent px-1" aria-label={`Delete ${blockLabel(block.type)} block`} title="Delete">
+            <svg aria-hidden="true" className="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
             </svg>
           </button>
-          <span className="flex items-center rounded-t bg-accent/80 px-1.5 py-0.5 text-[9px] font-medium text-white capitalize">
+          <span aria-hidden="true" className="flex items-center rounded-t bg-accent px-1.5 text-[10px] font-medium text-white capitalize">
             {block.type}
           </span>
         </div>
@@ -473,12 +550,14 @@ function AddBlockInline({
 
   if (!showMenu) {
     return (
-      <div className="flex justify-center py-1 opacity-0 transition-opacity group-hover/block:opacity-100">
+      <div className="flex justify-center py-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/block:opacity-100 group-focus-within/block:opacity-100">
         <button
+          type="button"
+          aria-label={`Add a block to column ${colIdx + 1}`}
           onClick={(e) => { e.stopPropagation(); setShowMenu(true); }}
-          className="flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[9px] text-accent/50 hover:bg-accent-light hover:text-accent"
+          className="flex h-6 items-center gap-0.5 rounded px-2 text-[11px] text-accent hover:bg-accent-light"
         >
-          <svg className="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg aria-hidden="true" className="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
           </svg>
           Add
@@ -497,14 +576,16 @@ function AddBlockInline({
             onAddToColumn(parentId, colIdx, t);
             setShowMenu(false);
           }}
-          className="rounded bg-accent/10 px-2 py-0.5 text-[9px] font-medium text-accent hover:bg-accent/20"
+          className="h-6 rounded bg-accent-light px-2 text-[11px] font-medium text-accent hover:bg-accent/20"
+          aria-label={`Add ${t} block`}
         >
           + {t}
         </button>
       ))}
       <button
         onClick={(e) => { e.stopPropagation(); setShowMenu(false); }}
-        className="rounded px-1.5 py-0.5 text-[9px] text-text-muted hover:bg-border-muted"
+        aria-label="Cancel"
+        className="h-6 w-6 rounded text-[11px] text-text-muted hover:bg-border-muted"
       >
         &times;
       </button>
@@ -534,7 +615,7 @@ function InlineEditor({ block, onBlur, compact }: { block: EmailBlock; onBlur: (
         textAlign: block.styles?.textAlign ?? "left",
         width: "100%",
         border: "none",
-        outline: "2px solid #E85D3A",
+        outline: "2px solid #B8401F",
         outlineOffset: -2,
         background: "#FEF2EE",
         resize: "none",
@@ -550,7 +631,7 @@ function InlineEditor({ block, onBlur, compact }: { block: EmailBlock; onBlur: (
         padding: pad ?? block.styles?.padding ?? "16px 32px",
         width: "100%",
         border: "none",
-        outline: "2px solid #E85D3A",
+        outline: "2px solid #B8401F",
         outlineOffset: -2,
         background: "#FEF2EE",
         fontFamily: "inherit",
@@ -561,7 +642,7 @@ function InlineEditor({ block, onBlur, compact }: { block: EmailBlock; onBlur: (
         fontSize: block.fontSize ?? 14,
         fontWeight: 600,
         color: block.color ?? "#FFFFFF",
-        backgroundColor: block.backgroundColor ?? "#E85D3A",
+        backgroundColor: block.backgroundColor ?? "#B8401F",
         padding: compact
           ? `${Math.min(block.paddingY ?? 12, 8)}px ${Math.min(block.paddingX ?? 28, 16)}px`
           : `${block.paddingY ?? 12}px ${block.paddingX ?? 28}px`,
@@ -577,7 +658,7 @@ function InlineEditor({ block, onBlur, compact }: { block: EmailBlock; onBlur: (
       padding: pad ?? "8px 32px",
       width: "100%",
       border: "none",
-      outline: "2px solid #E85D3A",
+      outline: "2px solid #B8401F",
       background: "#FEF2EE",
     };
   };

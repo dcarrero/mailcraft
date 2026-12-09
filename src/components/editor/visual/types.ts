@@ -411,7 +411,7 @@ export function createDefaultBlock(type: BlockType): EmailBlock {
     case "heading":
       return { id, type, content: "Heading", level: 2, color: "#1A1A1A" };
     case "link":
-      return { id, type, text: "Click here", href: "#", color: "#E85D3A", fontSize: 14, underline: true };
+      return { id, type, text: "Click here", href: "#", color: "#B8401F", fontSize: 14, underline: true };
     case "list":
       return { id, type, listType: "unordered", items: ["Item 1", "Item 2", "Item 3"], fontSize: 14, color: "#4B4B4B" };
     case "markdown":
@@ -421,7 +421,7 @@ export function createDefaultBlock(type: BlockType): EmailBlock {
     case "image":
       return { id, type, src: "", alt: "Image", width: 600 };
     case "button":
-      return { id, type, text: "Click me", href: "#", backgroundColor: "#E85D3A", color: "#FFFFFF", borderRadius: 6, fontSize: 14, paddingX: 28, paddingY: 12, styles: { textAlign: "center" } };
+      return { id, type, text: "Click me", href: "#", backgroundColor: "#B8401F", color: "#FFFFFF", borderRadius: 6, fontSize: 14, paddingX: 28, paddingY: 12, styles: { textAlign: "center" } };
     case "divider":
       return { id, type, color: "#E5E5E3", thickness: 1 };
     case "spacer":
@@ -439,13 +439,13 @@ export function createDefaultBlock(type: BlockType): EmailBlock {
     case "table":
       return { id, type, headers: ["Item", "Quantity", "Price"], rows: [["Product A", "1", "$29.00"], ["Product B", "2", "$49.00"]], headerBg: "#1A1A1A", headerColor: "#FFFFFF", borderColor: "#E5E5E3", fontSize: 13, striped: true };
     case "quote":
-      return { id, type, content: "This product has completely transformed our workflow. Highly recommended!", author: "Jane Smith", role: "CEO, Acme Corp", accentColor: "#E85D3A", fontSize: 16 };
+      return { id, type, content: "This product has completely transformed our workflow. Highly recommended!", author: "Jane Smith", role: "CEO, Acme Corp", accentColor: "#B8401F", fontSize: 16 };
     case "video":
       return { id, type, thumbnailUrl: "", videoUrl: "#", alt: "Watch video", width: 600, borderRadius: 8 };
     case "card":
-      return { id, type, title: "Card Title", description: "Brief description of this card content.", buttonText: "Learn more", buttonUrl: "#", buttonColor: "#E85D3A", imageHeight: 180, borderRadius: 8 };
+      return { id, type, title: "Card Title", description: "Brief description of this card content.", buttonText: "Learn more", buttonUrl: "#", buttonColor: "#B8401F", imageHeight: 180, borderRadius: 8 };
     case "hero":
-      return { id, type, title: "Big Announcement", subtitle: "Your subtitle text goes here with a brief description.", buttonText: "Get Started", buttonUrl: "#", buttonColor: "#E85D3A", overlayColor: "#000000", textColor: "#FFFFFF", height: 300 };
+      return { id, type, title: "Big Announcement", subtitle: "Your subtitle text goes here with a brief description.", buttonText: "Get Started", buttonUrl: "#", buttonColor: "#B8401F", overlayColor: "#000000", textColor: "#FFFFFF", height: 300 };
     case "signature":
       return { id, type, name: "John Doe", role: "Marketing Manager", company: "Acme Corp", email: "john@acme.com", phone: "+1 (555) 123-4567" };
     case "menu":
@@ -459,11 +459,11 @@ export function createDefaultBlock(type: BlockType): EmailBlock {
     case "rating":
       return { id, type, value: 4, maxStars: 5, starColor: "#F59E0B", size: 24, label: "Customer rating" };
     case "progress":
-      return { id, type, value: 65, label: "Step 2 of 3", barColor: "#E85D3A", backgroundColor: "#E5E5E3", height: 8, showPercent: true };
+      return { id, type, value: 65, label: "Step 2 of 3", barColor: "#B8401F", backgroundColor: "#E5E5E3", height: 8, showPercent: true };
     case "badge":
-      return { id, type, text: "NEW", backgroundColor: "#E85D3A", textColor: "#FFFFFF", fontSize: 11, borderRadius: 4 };
+      return { id, type, text: "NEW", backgroundColor: "#B8401F", textColor: "#FFFFFF", fontSize: 11, borderRadius: 4 };
     case "accordion":
-      return { id, type, items: [{ title: "What is MailCraft?", content: "A free email template builder with visual drag & drop." }, { title: "Is it really free?", content: "Yes! Build up to 6 templates for free." }], accentColor: "#E85D3A" };
+      return { id, type, items: [{ title: "What is MailCraft?", content: "A free email template builder with visual drag & drop." }, { title: "Is it really free?", content: "Yes! Build up to 6 templates for free." }], accentColor: "#B8401F" };
     case "map":
       return { id, type, address: "San Francisco, CA", zoom: 14, width: 600, height: 200, borderRadius: 8 };
     case "preview":

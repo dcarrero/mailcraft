@@ -62,7 +62,7 @@ function blockToJsx(block: EmailBlock, indent = 10): string {
 
     case "link":
       return `${pad}<Link href="${block.href}"${style({
-        color: block.color ?? "#E85D3A",
+        color: block.color ?? "#B8401F",
         fontSize: block.fontSize,
         textDecoration: block.underline !== false ? "underline" : "none",
       })}>${block.text}</Link>`;
@@ -152,7 +152,7 @@ function blockToJsx(block: EmailBlock, indent = 10): string {
         parts.push(`${pad}  <Section style={{ margin: '8px 0' }}>\n${block.links.map((l) => `${pad}    <Link href="${l.url}" style={{ margin: '0 6px', color: '#6B7280', fontSize: 12 }}>${l.label}</Link>`).join("\n")}\n${pad}  </Section>`);
       }
       if (block.unsubscribeUrl) {
-        parts.push(`${pad}  <Link href="${block.unsubscribeUrl}" style={{ fontSize: 12, color: '#E85D3A' }}>Unsubscribe</Link>`);
+        parts.push(`${pad}  <Link href="${block.unsubscribeUrl}" style={{ fontSize: 12, color: '#B8401F' }}>Unsubscribe</Link>`);
       }
       if (block.copyright) {
         parts.push(`${pad}  <Text style={{ fontSize: 11, color: '#999', margin: '8px 0 0' }}>${block.copyright}</Text>`);
@@ -194,7 +194,7 @@ function blockToJsx(block: EmailBlock, indent = 10): string {
     }
 
     case "quote":
-      return `${pad}<Section${style({ padding: block.styles?.padding ?? "16px 32px" })}>\n${pad}  <div style={{ borderLeft: '4px solid ${block.accentColor ?? "#E85D3A"}', paddingLeft: 20 }}>\n${pad}    <Text style={{ fontSize: ${block.fontSize ?? 16}, lineHeight: 1.6, color: '#4B4B4B', fontStyle: 'italic' }}>\n${pad}      &ldquo;${block.content}&rdquo;\n${pad}    </Text>\n${
+      return `${pad}<Section${style({ padding: block.styles?.padding ?? "16px 32px" })}>\n${pad}  <div style={{ borderLeft: '4px solid ${block.accentColor ?? "#B8401F"}', paddingLeft: 20 }}>\n${pad}    <Text style={{ fontSize: ${block.fontSize ?? 16}, lineHeight: 1.6, color: '#4B4B4B', fontStyle: 'italic' }}>\n${pad}      &ldquo;${block.content}&rdquo;\n${pad}    </Text>\n${
         block.author ? `${pad}    <Text style={{ fontSize: 13, color: '#6B7280', marginTop: 8 }}><strong>${block.author}</strong>${block.role ? ` — ${block.role}` : ""}</Text>\n` : ""
       }${pad}  </div>\n${pad}</Section>`;
 
@@ -207,14 +207,14 @@ function blockToJsx(block: EmailBlock, indent = 10): string {
       }${pad}    <div style={{ padding: '16px 20px' }}>\n${pad}      <Text style={{ fontSize: 16, fontWeight: 700, color: '#1A1A1A', margin: '0 0 6px' }}>${block.title}</Text>\n${
         block.description ? `${pad}      <Text style={{ fontSize: 14, color: '#4B4B4B', lineHeight: 1.5, margin: '0 0 16px' }}>${block.description}</Text>\n` : ""
       }${
-        block.buttonText ? `${pad}      <Button href="${block.buttonUrl ?? "#"}"${style({ backgroundColor: block.buttonColor ?? "#E85D3A", color: "#FFFFFF", borderRadius: 6, fontSize: 13, fontWeight: 600, padding: "10px 20px" })}>${block.buttonText}</Button>\n` : ""
+        block.buttonText ? `${pad}      <Button href="${block.buttonUrl ?? "#"}"${style({ backgroundColor: block.buttonColor ?? "#B8401F", color: "#FFFFFF", borderRadius: 6, fontSize: 13, fontWeight: 600, padding: "10px 20px" })}>${block.buttonText}</Button>\n` : ""
       }${pad}    </div>\n${pad}  </div>\n${pad}</Section>`;
 
     case "hero":
       return `${pad}<Section${style({ padding: "0", backgroundImage: block.imageSrc ? `url(${block.imageSrc})` : undefined, backgroundSize: "cover", backgroundPosition: "center", backgroundColor: block.overlayColor ?? "#1A1A1A", textAlign: "center", height: block.height ?? 300 })}>\n${pad}  <div style={{ padding: 32 }}>\n${pad}    <Heading${style({ fontSize: 28, fontWeight: 700, color: block.textColor ?? "#FFFFFF", margin: "0 0 8px" })}>${block.title}</Heading>\n${
         block.subtitle ? `${pad}    <Text${style({ fontSize: 16, color: (block.textColor ?? "#FFFFFF") + "CC", margin: "0 0 20px" })}>${block.subtitle}</Text>\n` : ""
       }${
-        block.buttonText ? `${pad}    <Button href="${block.buttonUrl ?? "#"}"${style({ backgroundColor: block.buttonColor ?? "#E85D3A", color: "#FFFFFF", borderRadius: 6, fontSize: 14, fontWeight: 600, padding: "12px 28px" })}>${block.buttonText}</Button>\n` : ""
+        block.buttonText ? `${pad}    <Button href="${block.buttonUrl ?? "#"}"${style({ backgroundColor: block.buttonColor ?? "#B8401F", color: "#FFFFFF", borderRadius: 6, fontSize: 14, fontWeight: 600, padding: "12px 28px" })}>${block.buttonText}</Button>\n` : ""
       }${pad}  </div>\n${pad}</Section>`;
 
     case "signature":
@@ -258,14 +258,14 @@ function blockToJsx(block: EmailBlock, indent = 10): string {
     case "progress":
       return `${pad}<Section${style({ padding: block.styles?.padding ?? "12px 32px" })}>\n${
         block.label || block.showPercent ? `${pad}  <Text style={{ fontSize: 12, color: '#4B4B4B', marginBottom: 4 }}>${block.label ?? ""}${block.showPercent ? ` ${block.value}%` : ""}</Text>\n` : ""
-      }${pad}  <div style={{ width: '100%', height: ${block.height ?? 8}, backgroundColor: '${block.backgroundColor ?? "#E5E5E3"}', borderRadius: 999 }}>\n${pad}    <div style={{ width: '${block.value}%', height: '100%', backgroundColor: '${block.barColor ?? "#E85D3A"}', borderRadius: 999 }} />\n${pad}  </div>\n${pad}</Section>`;
+      }${pad}  <div style={{ width: '100%', height: ${block.height ?? 8}, backgroundColor: '${block.backgroundColor ?? "#E5E5E3"}', borderRadius: 999 }}>\n${pad}    <div style={{ width: '${block.value}%', height: '100%', backgroundColor: '${block.barColor ?? "#B8401F"}', borderRadius: 999 }} />\n${pad}  </div>\n${pad}</Section>`;
 
     case "badge":
-      return `${pad}<Section${style({ padding: block.styles?.padding ?? "8px 32px", textAlign: block.styles?.textAlign ?? "left" })}>\n${pad}  <span${style({ display: "inline-block", padding: "4px 10px", backgroundColor: block.backgroundColor ?? "#E85D3A", color: block.textColor ?? "#FFFFFF", fontSize: block.fontSize ?? 11, fontWeight: 700, borderRadius: block.borderRadius ?? 4, letterSpacing: 0.5, textTransform: "uppercase" })}>${block.text}</span>\n${pad}</Section>`;
+      return `${pad}<Section${style({ padding: block.styles?.padding ?? "8px 32px", textAlign: block.styles?.textAlign ?? "left" })}>\n${pad}  <span${style({ display: "inline-block", padding: "4px 10px", backgroundColor: block.backgroundColor ?? "#B8401F", color: block.textColor ?? "#FFFFFF", fontSize: block.fontSize ?? 11, fontWeight: 700, borderRadius: block.borderRadius ?? 4, letterSpacing: 0.5, textTransform: "uppercase" })}>${block.text}</span>\n${pad}</Section>`;
 
     case "accordion":
       return `${pad}<Section${style({ padding: block.styles?.padding ?? "8px 32px" })}>\n${
-        block.items.map((item) => `${pad}  <div style={{ borderBottom: '1px solid ${block.accentColor ?? "#E85D3A"}22', padding: '12px 0' }}>\n${pad}    <Text style={{ fontSize: 14, fontWeight: 600, color: '#1A1A1A', margin: 0 }}>${item.title}</Text>\n${pad}    <Text style={{ fontSize: 13, color: '#4B4B4B', lineHeight: 1.6, margin: '6px 0 0' }}>${item.content}</Text>\n${pad}  </div>`).join("\n")
+        block.items.map((item) => `${pad}  <div style={{ borderBottom: '1px solid ${block.accentColor ?? "#B8401F"}22', padding: '12px 0' }}>\n${pad}    <Text style={{ fontSize: 14, fontWeight: 600, color: '#1A1A1A', margin: 0 }}>${item.title}</Text>\n${pad}    <Text style={{ fontSize: 13, color: '#4B4B4B', lineHeight: 1.6, margin: '6px 0 0' }}>${item.content}</Text>\n${pad}  </div>`).join("\n")
       }\n${pad}</Section>`;
 
     case "map":

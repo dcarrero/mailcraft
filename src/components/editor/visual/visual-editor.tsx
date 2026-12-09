@@ -8,12 +8,14 @@ import {
   DragOverEvent,
   DragOverlay,
   PointerSensor,
+  KeyboardSensor,
   useSensor,
   useSensors,
   pointerWithin,
   rectIntersection,
   type CollisionDetection,
 } from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { BlockSidebar } from "./block-sidebar";
 import { EditorCanvas } from "./editor-canvas";
 import { PropertiesPanel } from "./properties-panel";
@@ -132,7 +134,8 @@ export function VisualEditor({
   );
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
   useEffect(() => {
@@ -143,7 +146,7 @@ export function VisualEditor({
     if (!active) return;
     function handleKeyDown(e: KeyboardEvent) {
       if (e.defaultPrevented || isEditableTarget(e.target)) return;
-      if (document.querySelector('[aria-modal="true"]')) return;
+      if (document.querySelector('dialog[open], [aria-modal="true"]')) return;
       const mod = e.metaKey || e.ctrlKey;
       if (mod && (e.key === "z" || e.key === "Z")) {
         e.preventDefault();
@@ -345,6 +348,10 @@ export function VisualEditor({
           onSelect={selectBlock}
           onDuplicate={duplicateBlock}
           onDelete={deleteBlock}
+          onMove={(id, dir) => {
+            const from = blocks.findIndex((b) => b.id === id);
+            if (from !== -1) moveBlock(from, from + dir);
+          }}
           onUpdate={updateBlock}
           onAddToColumn={(parentId, columnIndex, blockType) =>
             addBlockWithBrand(blockType, undefined, parentId, columnIndex)
@@ -356,6 +363,7 @@ export function VisualEditor({
             onClick={() => setShowProps(true)}
             className="flex h-full w-8 shrink-0 items-center justify-center border-l border-border bg-surface text-text-muted hover:bg-border-muted hover:text-text-primary"
             title="Show properties"
+            aria-label="Show properties"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M15 18l-6-6 6-6" />

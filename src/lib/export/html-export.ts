@@ -6,7 +6,7 @@ const MAILCRAFT_BADGE = `
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-top:32px;text-align:center">
   <tr>
     <td align="center" style="padding:16px 0;font-family:Arial,sans-serif;font-size:11px;color:#9CA3AF;line-height:18px">
-      Powered by <a href="${REPO_URL}" style="color:#E85D3A;text-decoration:none;font-weight:600">MailCraft</a>
+      Powered by <a href="${REPO_URL}" style="color:#B8401F;text-decoration:none;font-weight:600">MailCraft</a>
     </td>
   </tr>
 </table>

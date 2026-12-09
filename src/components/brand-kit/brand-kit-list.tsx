@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useId } from "react";
 import {
   createBrandKit,
   updateBrandKit,
@@ -376,7 +376,7 @@ function BrandKitCard({
       {/* Logo preview */}
       {kit.logoUrl && (
         <div className="flex h-10 items-center rounded bg-border-muted/30 px-3">
-          <img src={kit.logoUrl} alt="Logo" className="max-h-8 max-w-[120px] object-contain" />
+          <img src={kit.logoUrl} alt="Brand logo" className="max-h-8 max-w-[120px] object-contain" />
         </div>
       )}
     </div>
@@ -394,8 +394,9 @@ function BrandKitForm({
   onSave: (data: { name: string; primaryColor?: string; secondaryColor?: string; logoUrl?: string; fontFamily?: string; footerHtml?: string }) => Promise<void>;
   onCancel: () => void;
 }) {
+  const uid = useId();
   const [name, setName] = useState(initial?.name ?? "");
-  const [primaryColor, setPrimaryColor] = useState(initial?.primaryColor ?? "#E85D3A");
+  const [primaryColor, setPrimaryColor] = useState(initial?.primaryColor ?? "#B8401F");
   const [secondaryColor, setSecondaryColor] = useState(initial?.secondaryColor ?? "#1A1A1A");
   const [logoUrl, setLogoUrl] = useState(initial?.logoUrl ?? "");
   const [fontFamily, setFontFamily] = useState(initial?.fontFamily ?? "Arial, sans-serif");
@@ -421,8 +422,9 @@ function BrandKitForm({
 
       {/* Name */}
       <div className="flex flex-col gap-1">
-        <label className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Name</label>
+        <label htmlFor={`${uid}-name`} className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Name</label>
         <input
+          id={`${uid}-name`}
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -435,15 +437,17 @@ function BrandKitForm({
       {/* Colors */}
       <div className="flex gap-3">
         <div className="flex flex-1 flex-col gap-1">
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Primary Color</label>
-          <div className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1.5">
+          <label htmlFor={`${uid}-primary`} className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Primary Color</label>
+          <div className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1 focus-within:ring-2 focus-within:ring-accent">
             <input
               type="color"
+              aria-label="Primary color picker"
               value={primaryColor}
               onChange={(e) => setPrimaryColor(e.target.value)}
-              className="h-5 w-5 cursor-pointer rounded border-0 p-0"
+              className="h-6 w-6 cursor-pointer rounded border-0 p-0"
             />
             <input
+              id={`${uid}-primary`}
               type="text"
               value={primaryColor}
               onChange={(e) => setPrimaryColor(e.target.value)}
@@ -452,15 +456,17 @@ function BrandKitForm({
           </div>
         </div>
         <div className="flex flex-1 flex-col gap-1">
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Secondary Color</label>
-          <div className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1.5">
+          <label htmlFor={`${uid}-secondary`} className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Secondary Color</label>
+          <div className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1 focus-within:ring-2 focus-within:ring-accent">
             <input
               type="color"
+              aria-label="Secondary color picker"
               value={secondaryColor}
               onChange={(e) => setSecondaryColor(e.target.value)}
-              className="h-5 w-5 cursor-pointer rounded border-0 p-0"
+              className="h-6 w-6 cursor-pointer rounded border-0 p-0"
             />
             <input
+              id={`${uid}-secondary`}
               type="text"
               value={secondaryColor}
               onChange={(e) => setSecondaryColor(e.target.value)}
@@ -482,8 +488,9 @@ function BrandKitForm({
 
       {/* Font */}
       <div className="flex flex-col gap-1">
-        <label className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Font Family</label>
+        <label htmlFor={`${uid}-font`} className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Font Family</label>
         <select
+          id={`${uid}-font`}
           value={fontFamily}
           onChange={(e) => setFontFamily(e.target.value)}
           className="rounded-[var(--radius-sm)] border border-border bg-bg px-3 py-2 text-sm text-text-primary outline-none"
@@ -499,8 +506,9 @@ function BrandKitForm({
 
       {/* Logo URL */}
       <div className="flex flex-col gap-1">
-        <label className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Logo URL</label>
+        <label htmlFor={`${uid}-logo`} className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Logo URL</label>
         <input
+          id={`${uid}-logo`}
           type="text"
           value={logoUrl}
           onChange={(e) => setLogoUrl(e.target.value)}
@@ -516,8 +524,9 @@ function BrandKitForm({
 
       {/* Footer HTML */}
       <div className="flex flex-col gap-1">
-        <label className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Footer HTML (optional)</label>
+        <label htmlFor={`${uid}-footer`} className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Footer HTML (optional)</label>
         <textarea
+          id={`${uid}-footer`}
           value={footerHtml}
           onChange={(e) => setFooterHtml(e.target.value)}
           rows={3}

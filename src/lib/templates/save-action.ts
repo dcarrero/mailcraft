@@ -118,7 +118,7 @@ export async function createTemplate(
         type: "button",
         text: "Call to Action",
         href: "#",
-        backgroundColor: "#E85D3A",
+        backgroundColor: "#B8401F",
         color: "#FFFFFF",
         borderRadius: 6,
         fontSize: 14,

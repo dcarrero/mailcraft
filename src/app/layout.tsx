@@ -112,7 +112,15 @@ export default function RootLayout({
           </>
         )}
       </head>
-      <body className="noise-bg min-h-full">{children}</body>
+      <body className="noise-bg min-h-full">
+        <a
+          href="#main"
+          className="sr-only z-[100] rounded-[var(--radius-sm)] bg-accent px-4 py-2 text-sm font-semibold text-text-inverse focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        >
+          Skip to content
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,6 +1,8 @@
 import { getBrandKits } from "@/lib/brand-kit/actions";
 import { BrandKitList } from "@/components/brand-kit/brand-kit-list";
 
+export const metadata = { title: "Brand kit" };
+
 export default async function BrandKitPage() {
   const kits = await getBrandKits();
 

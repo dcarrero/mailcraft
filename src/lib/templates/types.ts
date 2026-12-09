@@ -22,10 +22,10 @@ export const CATEGORIES = [
 ] as const;
 
 export const CATEGORY_COLORS: Record<string, { bg: string; text: string; gradient: string }> = {
-  welcome: { bg: "#FEF2EE", text: "#E85D3A", gradient: "#FEF2EE" },
+  welcome: { bg: "#FEF2EE", text: "#B8401F", gradient: "#FEF2EE" },
   newsletter: { bg: "#EFF6FF", text: "#2563EB", gradient: "#EFF6FF" },
   transactional: { bg: "#F0FDF4", text: "#16A34A", gradient: "#F0FDF4" },
-  marketing: { bg: "#FEFCE8", text: "#CA8A04", gradient: "#FEFCE8" },
+  marketing: { bg: "#FEFCE8", text: "#A16207", gradient: "#FEFCE8" },
   notification: { bg: "#FEF2F2", text: "#DC2626", gradient: "#FEF2F2" },
   minimal: { bg: "#F0F0EE", text: "#6B7280", gradient: "#F0F0EE" },
 };

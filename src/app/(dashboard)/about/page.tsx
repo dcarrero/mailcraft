@@ -1,4 +1,6 @@
 import { APP_VERSION, REPO_URL } from "@/lib/site";
+
+export const metadata = { title: "About" };
 export default function AboutPage() {
   return (
     <div className="p-6">

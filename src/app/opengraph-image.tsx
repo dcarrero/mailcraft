@@ -33,7 +33,7 @@ export default function OgImage() {
               width: 64,
               height: 64,
               borderRadius: 16,
-              backgroundColor: "#E85D3A",
+              backgroundColor: "#B8401F",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -44,7 +44,7 @@ export default function OgImage() {
             M
           </div>
           <div style={{ display: "flex", fontSize: 48, fontWeight: 700, color: "#1A1A1A" }}>
-            Mail<span style={{ color: "#E85D3A" }}>Craft</span>
+            Mail<span style={{ color: "#B8401F" }}>Craft</span>
           </div>
         </div>
 

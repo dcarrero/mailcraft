@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 const navigation = [
   {
@@ -44,30 +45,40 @@ const bottomNavigation = [
   },
 ];
 
-export function Sidebar() {
-  const pathname = usePathname();
+type NavItem = (typeof navigation)[number];
 
+function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: string; onNavigate?: () => void }) {
+  const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
   return (
-    <aside className="flex h-full w-[220px] flex-col border-r border-border bg-surface">
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={isActive ? "page" : undefined}
+      className={`flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm font-medium transition-colors duration-100 ${
+        isActive
+          ? "bg-accent-light text-accent"
+          : "text-text-secondary hover:bg-border-muted hover:text-text-primary"
+      }`}
+    >
+      <item.icon
+        aria-hidden="true"
+        className={`h-4 w-4 shrink-0 ${isActive ? "text-accent" : "text-text-muted"}`}
+      />
+      {item.name}
+    </Link>
+  );
+}
+
+function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+  return (
+    <>
       {/* Logo */}
       <div className="flex h-14 items-center px-5">
-        <Link href="/dashboard" className="flex items-center gap-2">
+        <Link href="/dashboard" onClick={onNavigate} className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              className="text-text-inverse"
-            >
-              <path
-                d="M2 4.5A2.5 2.5 0 014.5 2h7A2.5 2.5 0 0114 4.5v.42l-6 3.6-6-3.6V4.5z"
-                fill="currentColor"
-              />
-              <path
-                d="M2 6.08v5.42A2.5 2.5 0 004.5 14h7a2.5 2.5 0 002.5-2.5V6.08l-5.69 3.41a.75.75 0 01-.62 0L2 6.08z"
-                fill="currentColor"
-              />
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-text-inverse">
+              <path d="M2 4.5A2.5 2.5 0 014.5 2h7A2.5 2.5 0 0114 4.5v.42l-6 3.6-6-3.6V4.5z" fill="currentColor" />
+              <path d="M2 6.08v5.42A2.5 2.5 0 004.5 14h7a2.5 2.5 0 002.5-2.5V6.08l-5.69 3.41a.75.75 0 01-.62 0L2 6.08z" fill="currentColor" />
             </svg>
           </div>
           <span className="font-display text-lg text-text-primary">
@@ -76,54 +87,84 @@ export function Sidebar() {
         </Link>
       </div>
 
-      {/* Main nav */}
-      <nav className="flex-1 space-y-0.5 px-3 py-2">
-        {navigation.map((item) => {
-          const isActive =
-            pathname === item.href || pathname.startsWith(item.href + "/");
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={`flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm font-medium transition-colors duration-100 ${
-                isActive
-                  ? "bg-accent-light text-accent"
-                  : "text-text-secondary hover:bg-border-muted hover:text-text-primary"
-              }`}
-            >
-              <item.icon
-                className={`h-4 w-4 shrink-0 ${isActive ? "text-accent" : "text-text-muted"}`}
-              />
-              {item.name}
-            </Link>
-          );
-        })}
+      <nav aria-label="Main" className="flex flex-1 flex-col">
+        <div className="flex-1 space-y-0.5 px-3 py-2">
+          {navigation.map((item) => (
+            <NavLink key={item.name} item={item} pathname={pathname} onNavigate={onNavigate} />
+          ))}
+        </div>
+        <div className="space-y-0.5 border-t border-border-muted px-3 py-2">
+          {bottomNavigation.map((item) => (
+            <NavLink key={item.name} item={item} pathname={pathname} onNavigate={onNavigate} />
+          ))}
+        </div>
       </nav>
+    </>
+  );
+}
 
-      {/* Bottom nav */}
-      <div className="space-y-0.5 border-t border-border-muted px-3 py-2">
-        {bottomNavigation.map((item) => {
-          const isActive =
-            pathname === item.href || pathname.startsWith(item.href + "/");
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={`flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-sm font-medium transition-colors duration-100 ${
-                isActive
-                  ? "bg-accent-light text-accent"
-                  : "text-text-secondary hover:bg-border-muted hover:text-text-primary"
-              }`}
+export function Sidebar() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <>
+      {/* Desktop */}
+      <aside className="hidden h-full w-[220px] shrink-0 flex-col border-r border-border bg-surface md:flex">
+        <SidebarContent pathname={pathname} />
+      </aside>
+
+      {/* Mobile: menu button + drawer */}
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Open menu"
+        aria-expanded={open}
+        aria-controls="mobile-nav"
+        className="fixed left-3 top-2.5 z-30 flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border border-border bg-surface text-text-secondary md:hidden"
+      >
+        <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
+      </button>
+      {open && (
+        <div className="fixed inset-0 z-40 md:hidden">
+          <div className="absolute inset-0 bg-black/30" onClick={() => setOpen(false)} aria-hidden="true" />
+          <aside
+            id="mobile-nav"
+            aria-label="Menu"
+            className="relative flex h-full w-[260px] max-w-[85vw] flex-col border-r border-border bg-surface shadow-lg"
+          >
+            <button
+              type="button"
+              onClick={() => { setOpen(false); buttonRef.current?.focus(); }}
+              aria-label="Close menu"
+              className="absolute right-2 top-2.5 flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] text-text-muted hover:bg-border-muted"
+              autoFocus
             >
-              <item.icon
-                className={`h-4 w-4 shrink-0 ${isActive ? "text-accent" : "text-text-muted"}`}
-              />
-              {item.name}
-            </Link>
-          );
-        })}
-      </div>
-    </aside>
+              <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+            <SidebarContent pathname={pathname} onNavigate={() => setOpen(false)} />
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
 

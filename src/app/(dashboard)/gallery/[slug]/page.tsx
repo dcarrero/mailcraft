@@ -12,6 +12,12 @@ interface TemplatePreviewPageProps {
   params: Promise<{ slug: string }>;
 }
 
+export async function generateMetadata({ params }: TemplatePreviewPageProps) {
+  const { slug } = await params;
+  const template = await getGalleryTemplateBySlug(slug);
+  return { title: template ? `${template.metadata.name} template` : "Template not found" };
+}
+
 export default async function TemplatePreviewPage({
   params,
 }: TemplatePreviewPageProps) {

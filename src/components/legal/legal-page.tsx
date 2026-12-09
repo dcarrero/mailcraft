@@ -21,7 +21,7 @@ export function LegalPage({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-2xl px-6 py-16 focus:outline-none">
       <Link
         href="/"
         className="inline-flex items-center gap-2 text-sm text-text-muted transition-colors hover:text-text-primary"
@@ -61,7 +61,7 @@ export function LegalPage({
         <Link href="/" className="text-sm text-text-muted transition-colors hover:text-text-primary">MailCraft</Link>
         <SiteCredits />
       </div>
-    </div>
+    </main>
   );
 }
 

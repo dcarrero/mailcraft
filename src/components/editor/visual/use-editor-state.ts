@@ -300,7 +300,7 @@ function reducer(state: EditorState, action: Action): EditorState {
     }
 
     case "APPLY_BRAND_KIT": {
-      const primary = action.primaryColor ?? "#E85D3A";
+      const primary = action.primaryColor ?? "#B8401F";
       const secondary = action.secondaryColor ?? "#1A1A1A";
       const font = action.fontFamily ?? "Arial, sans-serif";
 

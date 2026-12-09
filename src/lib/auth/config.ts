@@ -19,7 +19,7 @@ function brandedMagicLinkHtml(url: string): string {
         <table width="480" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:12px;border:1px solid #E5E5E3;overflow:hidden">
           <tr>
             <td style="padding:32px 40px 24px;text-align:center">
-              <div style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background-color:#E85D3A">
+              <div style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background-color:#B8401F">
                 <span style="font-size:20px;color:#FFFFFF">&#9993;</span>
               </div>
               <h1 style="margin:16px 0 0;font-size:22px;font-weight:700;color:#1A1A1A">Sign in to MailCraft</h1>
@@ -34,7 +34,7 @@ function brandedMagicLinkHtml(url: string): string {
           </tr>
           <tr>
             <td style="padding:8px 40px 32px;text-align:center">
-              <a href="${url}" style="display:inline-block;padding:14px 32px;background-color:#E85D3A;color:#FFFFFF;font-size:16px;font-weight:700;text-decoration:none;border-radius:8px">
+              <a href="${url}" style="display:inline-block;padding:14px 32px;background-color:#B8401F;color:#FFFFFF;font-size:16px;font-weight:700;text-decoration:none;border-radius:8px">
                 Sign in to MailCraft
               </a>
             </td>
@@ -49,7 +49,7 @@ function brandedMagicLinkHtml(url: string): string {
           <tr>
             <td style="padding:16px 40px;border-top:1px solid #F0F0EE;text-align:center">
               <p style="margin:0;font-size:11px;color:#9CA3AF">
-                <a href="${getSiteUrl()}" style="color:#E85D3A;text-decoration:none;font-weight:600">MailCraft</a> — Build beautiful emails, visually.
+                <a href="${getSiteUrl()}" style="color:#B8401F;text-decoration:none;font-weight:600">MailCraft</a> — Build beautiful emails, visually.
               </p>
             </td>
           </tr>

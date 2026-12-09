@@ -4,7 +4,7 @@ export const metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
+    <main id="main" tabIndex={-1} className="focus:outline-none flex min-h-screen items-center justify-center px-4">
       <div className="max-w-sm text-center">
         <p className="font-display text-[1.75rem] text-text-primary">
           Mail<span className="text-accent">Craft</span>

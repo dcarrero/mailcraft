@@ -6,7 +6,7 @@ export async function Header() {
   const session = await auth();
 
   return (
-    <header className="flex h-14 items-center justify-between border-b border-border bg-surface px-6">
+    <header className="flex h-14 items-center justify-between border-b border-border bg-surface px-4 pl-14 md:px-6">
       <div />
       <div className="flex items-center gap-3">
         {session?.user ? (

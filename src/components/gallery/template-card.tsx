@@ -65,6 +65,8 @@ export function TemplateCard({
             title={name}
             sandbox=""
             loading="lazy"
+            tabIndex={-1}
+            aria-hidden="true"
             onLoad={() => setLoaded(true)}
             className="border-0"
             style={{

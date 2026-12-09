@@ -10,7 +10,7 @@ export const SOCIAL_PRESETS: SocialPreset[] = [
   {
     id: "circle-color",
     name: "Circles (Color)",
-    defaults: { iconStyle: "circle", iconSize: 32, iconColor: "#E85D3A" },
+    defaults: { iconStyle: "circle", iconSize: 32, iconColor: "#B8401F" },
   },
   {
     id: "circle-mono",

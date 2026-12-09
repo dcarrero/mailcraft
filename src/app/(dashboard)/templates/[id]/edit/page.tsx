@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { TemplateEditor } from "@/components/editor/template-editor";
 import type { EmailDocument } from "@/components/editor/visual/types";
 
+export const metadata = { title: "Editor" };
+
 interface EditPageProps {
   params: Promise<{ id: string }>;
 }

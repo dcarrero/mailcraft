@@ -126,7 +126,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
         <div style={{ padding: pad(block.styles?.padding ?? "8px 32px"), textAlign: block.styles?.textAlign ?? "left" }}>
           <span
             style={{
-              color: block.color ?? "#E85D3A",
+              color: block.color ?? "#B8401F",
               fontSize: block.fontSize ?? 14,
               textDecoration: block.underline !== false ? "underline" : "none",
               cursor: "pointer",
@@ -326,7 +326,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
               display: isFullWidth ? "block" : "inline-block",
               width: isFullWidth ? "100%" : undefined,
               padding: `${py}px ${px}px`,
-              backgroundColor: block.backgroundColor ?? "#E85D3A",
+              backgroundColor: block.backgroundColor ?? "#B8401F",
               color: block.color ?? "#FFFFFF",
               borderRadius: block.borderRadius ?? 6,
               fontSize: block.fontSize ?? 14,
@@ -336,7 +336,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
               textAlign: "center",
               boxSizing: "border-box",
               border: block.borderWidth
-                ? `${block.borderWidth}px solid ${block.borderColor ?? "#E85D3A"}`
+                ? `${block.borderWidth}px solid ${block.borderColor ?? "#B8401F"}`
                 : "none",
             }}
           >
@@ -446,7 +446,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
       const logo = block.logoSrc ? (
         <img src={block.logoSrc} alt={block.logoAlt ?? ""} style={{ height: 40 }} />
       ) : (
-        <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, borderRadius: 8, backgroundColor: "#E85D3A" }}>
+        <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, borderRadius: 8, backgroundColor: "#B8401F" }}>
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 5 9-5" /></svg>
         </div>
       );
@@ -476,7 +476,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
       if (preset === "banner") {
         // Full-width colored banner
         return (
-          <div style={{ padding: "32px", textAlign: "center", backgroundColor: bg ?? "#E85D3A" }}>
+          <div style={{ padding: "32px", textAlign: "center", backgroundColor: bg ?? "#B8401F" }}>
             {logo}
             {block.title && <div style={{ marginTop: 16, fontSize: 26, fontWeight: "bold", color: "#FFFFFF" }}>{block.title}</div>}
             {block.subtitle && <div style={{ marginTop: 8, fontSize: 15, color: "#FFFFFFCC" }}>{block.subtitle}</div>}
@@ -524,7 +524,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
       }
       if (preset === "gradient-hero") {
         return (
-          <div style={{ padding: "40px 32px", textAlign: "center", background: `linear-gradient(135deg, ${block.backgroundColor ?? "#E85D3A"}, #6366F1)` }}>
+          <div style={{ padding: "40px 32px", textAlign: "center", background: `linear-gradient(135deg, ${block.backgroundColor ?? "#B8401F"}, #6366F1)` }}>
             {logo}
             {block.title && <div style={{ marginTop: 16, fontSize: 26, fontWeight: "bold", color: "#FFFFFF" }}>{block.title}</div>}
             {block.subtitle && <div style={{ marginTop: 8, fontSize: 15, color: "#FFFFFFCC" }}>{block.subtitle}</div>}
@@ -581,7 +581,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
       const textEl = block.text ? <div style={{ marginBottom: 8, lineHeight: 1.5 }}>{block.text}</div> : null;
       const linksEl = block.links && block.links.length > 0 ? (
         <div style={{ marginBottom: 10, display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
-          {block.links.map((link, i) => <span key={i} style={{ color: "#E85D3A", cursor: "pointer", fontSize: 12 }}>{link.label}</span>)}
+          {block.links.map((link, i) => <span key={i} style={{ color: "#B8401F", cursor: "pointer", fontSize: 12 }}>{link.label}</span>)}
         </div>
       ) : null;
       const socialEl = block.socialLinks && block.socialLinks.length > 0 ? (
@@ -593,7 +593,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
           ))}
         </div>
       ) : null;
-      const unsubEl = block.unsubscribeUrl ? <div style={{ marginBottom: 4 }}><span style={{ color: "#E85D3A", cursor: "pointer" }}>Unsubscribe</span></div> : null;
+      const unsubEl = block.unsubscribeUrl ? <div style={{ marginBottom: 4 }}><span style={{ color: "#B8401F", cursor: "pointer" }}>Unsubscribe</span></div> : null;
       const copyrightEl = block.copyright ? <div style={{ marginTop: 4, fontSize: 11, color: "#6B7280" }}>&copy; {new Date().getFullYear()} {block.copyright}</div> : null;
 
       if (fPreset === "links-row") {
@@ -658,7 +658,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
             {addressEl}{socialEl}
             {block.links && block.links.length > 0 && (
               <div style={{ marginBottom: 10, display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
-                {block.links.map((link, i) => <span key={i} style={{ color: "#E85D3A", cursor: "pointer", fontSize: 12 }}>{link.label}</span>)}
+                {block.links.map((link, i) => <span key={i} style={{ color: "#B8401F", cursor: "pointer", fontSize: 12 }}>{link.label}</span>)}
               </div>
             )}
             {unsubEl}{block.copyright && <div style={{ marginTop: 4, fontSize: 11, color: "#6B7280" }}>&copy; {new Date().getFullYear()} {block.copyright}</div>}
@@ -668,7 +668,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
       if (fPreset === "centered-logo") {
         return (
           <div style={{ padding: "24px 32px", borderTop: "1px solid #F0F0EE", fontSize: 12, color: "#6B7280", textAlign: "center" }}>
-            <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 32, height: 32, borderRadius: 8, backgroundColor: "#E85D3A", marginBottom: 12 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 32, height: 32, borderRadius: 8, backgroundColor: "#B8401F", marginBottom: 12 }}>
               <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 5 9-5" /></svg>
             </div>
             {companyEl}{linksEl}{unsubEl}{copyrightEl}
@@ -718,7 +718,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
     case "social": {
       const iconSize = block.iconSize ?? 32;
       const iconStyle = block.iconStyle ?? "circle";
-      const iconColor = block.iconColor ?? "#E85D3A";
+      const iconColor = block.iconColor ?? "#B8401F";
       const spacing = block.spacing ?? 12;
 
       const getContainerStyle = (): React.CSSProperties => {
@@ -768,17 +768,17 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
               gap: 8,
               padding: "8px 12px",
               backgroundColor: "#FEF2EE",
-              border: "1px dashed #E85D3A",
+              border: "1px dashed #B8401F",
               borderRadius: 6,
               fontSize: 12,
               color: "#6B7280",
             }}
           >
-            <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#E85D3A" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#B8401F" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            <span style={{ fontWeight: 500, color: "#E85D3A", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5 }}>
+            <span style={{ fontWeight: 500, color: "#B8401F", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5 }}>
               Preview
             </span>
             <span style={{ flex: 1, color: "#6B7280", fontStyle: "italic" }}>
@@ -823,7 +823,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
     case "quote":
       return (
         <div style={{ padding: pad(block.styles?.padding ?? "16px 32px") }}>
-          <div style={{ borderLeft: `4px solid ${block.accentColor ?? "#E85D3A"}`, paddingLeft: 20, margin: 0 }}>
+          <div style={{ borderLeft: `4px solid ${block.accentColor ?? "#B8401F"}`, paddingLeft: 20, margin: 0 }}>
             <p style={{ fontSize: block.fontSize ?? 16, lineHeight: 1.6, color: "#4B4B4B", fontStyle: "italic", margin: 0 }}>
               &ldquo;{block.content}&rdquo;
             </p>
@@ -872,7 +872,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
               <p style={{ fontSize: 16, fontWeight: 700, color: "#1A1A1A", margin: "0 0 6px" }}>{block.title}</p>
               {block.description && <p style={{ fontSize: 14, color: "#4B4B4B", lineHeight: 1.5, margin: "0 0 16px" }}>{block.description}</p>}
               {block.buttonText && (
-                <span style={{ display: "inline-block", padding: "10px 20px", backgroundColor: block.buttonColor ?? "#E85D3A", color: "#FFFFFF", borderRadius: 6, fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
+                <span style={{ display: "inline-block", padding: "10px 20px", backgroundColor: block.buttonColor ?? "#B8401F", color: "#FFFFFF", borderRadius: 6, fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
                   {block.buttonText}
                 </span>
               )}
@@ -903,7 +903,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
               <h2 style={{ fontSize: 28, fontWeight: 700, color: block.textColor ?? "#FFFFFF", margin: "0 0 8px" }}>{block.title}</h2>
               {block.subtitle && <p style={{ fontSize: 16, color: `${block.textColor ?? "#FFFFFF"}CC`, margin: "0 0 20px" }}>{block.subtitle}</p>}
               {block.buttonText && (
-                <span style={{ display: "inline-block", padding: "12px 28px", backgroundColor: block.buttonColor ?? "#E85D3A", color: "#FFFFFF", borderRadius: 6, fontSize: 14, fontWeight: 600 }}>
+                <span style={{ display: "inline-block", padding: "12px 28px", backgroundColor: block.buttonColor ?? "#B8401F", color: "#FFFFFF", borderRadius: 6, fontSize: 14, fontWeight: 600 }}>
                   {block.buttonText}
                 </span>
               )}
@@ -925,7 +925,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
               <div style={{ marginTop: 8, fontSize: 12, color: "#4B4B4B", lineHeight: 1.8 }}>
                 {block.email && <div>{block.email}</div>}
                 {block.phone && <div>{block.phone}</div>}
-                {block.websiteUrl && <div style={{ color: "#E85D3A" }}>{block.websiteUrl}</div>}
+                {block.websiteUrl && <div style={{ color: "#B8401F" }}>{block.websiteUrl}</div>}
               </div>
             </div>
           </div>
@@ -999,7 +999,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
             </div>
           )}
           <div style={{ width: "100%", height: block.height ?? 8, backgroundColor: block.backgroundColor ?? "#E5E5E3", borderRadius: 999, overflow: "hidden" }}>
-            <div style={{ width: `${pct}%`, height: "100%", backgroundColor: block.barColor ?? "#E85D3A", borderRadius: 999, transition: "width 0.3s" }} />
+            <div style={{ width: `${pct}%`, height: "100%", backgroundColor: block.barColor ?? "#B8401F", borderRadius: 999, transition: "width 0.3s" }} />
           </div>
         </div>
       );
@@ -1011,7 +1011,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
           <span style={{
             display: "inline-block",
             padding: "4px 10px",
-            backgroundColor: block.backgroundColor ?? "#E85D3A",
+            backgroundColor: block.backgroundColor ?? "#B8401F",
             color: block.textColor ?? "#FFFFFF",
             fontSize: block.fontSize ?? 11,
             fontWeight: 700,
@@ -1028,10 +1028,10 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
       return (
         <div style={{ padding: pad(block.styles?.padding ?? "8px 32px") }}>
           {block.items.map((item, i) => (
-            <div key={i} style={{ borderBottom: `1px solid ${block.accentColor ?? "#E85D3A"}22`, marginBottom: 1 }}>
+            <div key={i} style={{ borderBottom: `1px solid ${block.accentColor ?? "#B8401F"}22`, marginBottom: 1 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 0", cursor: "pointer" }}>
                 <span style={{ fontSize: 14, fontWeight: 600, color: "#1A1A1A" }}>{item.title}</span>
-                <span style={{ fontSize: 18, color: block.accentColor ?? "#E85D3A", fontWeight: 300 }}>+</span>
+                <span style={{ fontSize: 18, color: block.accentColor ?? "#B8401F", fontWeight: 300 }}>+</span>
               </div>
               <div style={{ fontSize: 13, color: "#4B4B4B", lineHeight: 1.6, paddingBottom: 12 }}>
                 {item.content}

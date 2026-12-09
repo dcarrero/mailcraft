@@ -42,12 +42,12 @@ export function TemplateCard({ id, name, category, description, updatedAt }: Tem
 
   return (
     <div className="group relative flex flex-col gap-3 rounded-[var(--radius-md)] border border-border bg-surface p-4 transition-shadow duration-200 hover:shadow-md">
-      <Link href={`/templates/${id}/edit`} className="absolute inset-0 z-0 rounded-[var(--radius-md)]" />
+      <Link href={`/templates/${id}/edit`} aria-hidden="true" tabIndex={-1} className="absolute inset-0 z-0 rounded-[var(--radius-md)]" />
 
       <div className="relative z-10 flex items-start justify-between">
         <div>
           <h3 className="text-[15px] font-semibold text-text-primary group-hover:text-accent">
-            {name}
+            <Link href={`/templates/${id}/edit`}>{name}</Link>
           </h3>
           {category && (
             <span className="text-xs capitalize text-text-muted">{category}</span>
@@ -56,10 +56,11 @@ export function TemplateCard({ id, name, category, description, updatedAt }: Tem
         <div className="flex gap-1">
           <Link
             href={`/templates/${id}/edit`}
-            className="rounded p-1.5 text-text-muted opacity-0 transition-all hover:bg-border-muted hover:text-text-primary group-hover:opacity-100"
+            className="flex h-7 w-7 items-center justify-center rounded text-text-muted opacity-0 transition-all hover:bg-border-muted hover:text-text-primary focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100"
             title="Edit"
+            aria-label={`Edit ${name}`}
           >
-            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg aria-hidden="true" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
               <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
             </svg>
@@ -68,9 +69,10 @@ export function TemplateCard({ id, name, category, description, updatedAt }: Tem
             onClick={handleDelete}
             onBlur={() => setConfirming(false)}
             disabled={deleting}
-            className={`rounded px-1.5 py-1 text-text-muted opacity-0 transition-all group-hover:opacity-100 ${
+            aria-label={confirming ? `Confirm: delete ${name}` : `Delete ${name}`}
+            className={`flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-text-muted opacity-0 transition-all focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 ${
               confirming
-                ? "!opacity-100 bg-error-light text-error text-[10px] font-medium"
+                ? "!opacity-100 bg-error-light text-error text-[11px] font-medium"
                 : "hover:bg-border-muted hover:text-error"
             }`}
             title="Delete"
@@ -80,7 +82,7 @@ export function TemplateCard({ id, name, category, description, updatedAt }: Tem
             ) : confirming ? (
               "Delete?"
             ) : (
-              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg aria-hidden="true" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="3 6 5 6 21 6" />
                 <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
               </svg>

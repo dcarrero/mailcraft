@@ -6,6 +6,8 @@ import { NewTemplateButton } from "./new-template-button";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { TemplateCard } from "./template-card";
 
+export const metadata = { title: "My templates" };
+
 export default async function TemplatesPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");

@@ -19,20 +19,31 @@ export function UserMenu({ name, email, image }: UserMenuProps) {
         setOpen(false);
       }
     }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, []);
 
   return (
     <div ref={ref} className="relative">
       <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="user-menu"
+        aria-label={`Account menu for ${name}`}
         onClick={() => setOpen(!open)}
         className="flex items-center gap-2 rounded-[var(--radius-full)] px-2 py-1 transition-colors duration-100 hover:bg-border-muted"
       >
         {image ? (
           <img
             src={image}
-            alt={name}
+            alt=""
             className="h-7 w-7 rounded-full"
           />
         ) : (
@@ -40,11 +51,11 @@ export function UserMenu({ name, email, image }: UserMenuProps) {
             {name.charAt(0).toUpperCase()}
           </div>
         )}
-        <span className="text-sm font-medium text-text-secondary">{name}</span>
+        <span className="hidden text-sm font-medium text-text-secondary sm:inline">{name}</span>
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-40 mt-1 w-56 rounded-[var(--radius-md)] border border-border bg-surface py-1 shadow-md">
+        <div id="user-menu" className="absolute right-0 top-full z-40 mt-1 w-56 rounded-[var(--radius-md)] border border-border bg-surface py-1 shadow-md">
           <div className="border-b border-border-muted px-3 py-2">
             <p className="text-sm font-medium text-text-primary">{name}</p>
             <p className="text-xs text-text-muted">{email}</p>
