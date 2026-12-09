@@ -79,7 +79,8 @@ export async function getGalleryTemplateBySlug(
   let sourceCode: string | null = null;
   let visualJson: EmailDocument | null = null;
   try {
-    const filePath = join(process.cwd(), "src/lib/templates/gallery", `${slug}.tsx`);
+    // Built from the registry entry, never from the requested slug
+    const filePath = join(process.cwd(), "src/lib/templates/gallery", `${entry.metadata.slug}.tsx`);
     sourceCode = await readFile(filePath, "utf-8");
     visualJson = parseJsxToDocument(sourceCode);
   } catch {

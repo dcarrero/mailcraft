@@ -515,7 +515,7 @@ function BrandKitForm({
           placeholder="https://example.com/logo.png"
           className="rounded-[var(--radius-sm)] border border-border bg-bg px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
         />
-        {logoUrl && (
+        {/^https?:\/\//i.test(logoUrl) && (
           <div className="flex h-10 items-center rounded bg-border-muted/30 px-3">
             <img src={logoUrl} alt="Logo preview" className="max-h-8 max-w-[160px] object-contain" />
           </div>

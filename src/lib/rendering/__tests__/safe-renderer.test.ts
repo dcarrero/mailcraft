@@ -133,12 +133,17 @@ describe("safe renderer: visual editor output", () => {
     const malicious = createDefaultBlock("text");
     if (malicious.type !== "text") throw new Error("unexpected");
     malicious.content = "{process.version}";
-    await expect(renderEmailDocument(doc([malicious]))).rejects.toThrow(TemplateRenderError);
+    // Shown as the literal text the user typed, never evaluated
+    const { html } = await renderEmailDocument(doc([malicious]));
+    expect(html).toContain("{process.version}");
+    expect(html).not.toContain(process.version);
 
     const colour = createDefaultBlock("text");
     if (colour.type !== "text") throw new Error("unexpected");
     colour.color = "red', x: process.env.AUTH_SECRET, y: '";
-    await expect(renderEmailDocument(doc([colour]))).rejects.toThrow(TemplateRenderError);
+    // Stays one string value: no new property is injected into the style
+    const out = await renderEmailDocument(doc([colour]));
+    expect(out.html).toContain("color:red&#x27;, x: process.env.AUTH_SECRET, y: &#x27;");
   });
 
   it("rejects documents without blocks", async () => {

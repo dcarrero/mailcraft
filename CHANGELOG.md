@@ -2,6 +2,14 @@
 
 All notable changes to MailCraft are documented here.
 
+## [0.9.9] — 2026-12-09
+
+### Fixed
+- **Text with `{`, `}`, `<` or `>` broke the email**: merge tags like `Hi {first_name}`, `Price < 10` or a button labelled `Buy } now` made the preview fail and the export impossible. The visual editor now escapes everything the user types according to where it lands in the generated template (text, attribute, string, raw HTML or code), so it renders exactly as typed. Raw HTML blocks keep backticks, backslashes and `${…}` intact
+
+### Security
+- Fixed the three findings of the first CodeQL analysis: incomplete escaping in the template generator (could not run code, since templates are interpreted, but could change the template's structure), a file path built from the requested slug instead of the registry entry, and the brand kit logo preview now only loads `http(s)` URLs
+
 ## [0.9.8] — 2026-12-09
 
 ### Changed
