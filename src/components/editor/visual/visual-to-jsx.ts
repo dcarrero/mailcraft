@@ -24,6 +24,13 @@ ${blocksJsx}
 `;
 }
 
+const COLUMN_WIDTH = /^\d{1,4}(\.\d{1,2})?(px|%)$/;
+
+/** Fixed widths only; "auto" (or anything else) lets the column fill the rest. */
+function columnWidthStyle(width: string): string {
+  return COLUMN_WIDTH.test(width) ? ` style={{ width: '${width}' }}` : "";
+}
+
 function blockToJsx(block: EmailBlock, indent = 10): string {
   const pad = " ".repeat(indent);
   const style = (s: Record<string, unknown>) => {
@@ -172,7 +179,7 @@ function blockToJsx(block: EmailBlock, indent = 10): string {
       return `${pad}<Row>\n${block.columns
         .map(
           (col) =>
-            `${pad}  <Column style={{ width: '${col.width}' }}>\n${col.blocks
+            `${pad}  <Column${columnWidthStyle(col.width)}>\n${col.blocks
               .map((b) => blockToJsx(b, indent + 4))
               .join("\n")}\n${pad}  </Column>`
         )

@@ -6,13 +6,32 @@
 
 [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Español](README.es.md)
 
-![Version](https://img.shields.io/badge/version-0.9.6-B8401F) ![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Version](https://img.shields.io/badge/version-0.9.7-B8401F) ![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 
 </div>
 
 ---
 
 MailCraft lets you design responsive HTML emails without writing code. You build the email with blocks, see the result live, and export clean HTML, plain text or React Email JSX. Free software, released under the AGPL-3.0.
+
+![MailCraft visual editor: block list, email canvas and properties panel](docs/screenshots/editor-visual.webp)
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/editor-preview.webp" alt="Live preview of the email as it will be sent"><br><sub><b>Preview</b>: the email exactly as it will be sent</sub></td>
+    <td width="50%"><img src="docs/screenshots/editor-code.webp" alt="React Email JSX generated from the visual design"><br><sub><b>Code</b>: React Email JSX, HTML and plain text, generated as you edit</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/gallery.webp" alt="Gallery of ready-made email templates by category"><br><sub><b>Gallery</b>: 27 templates to start from, by category</sub></td>
+    <td width="50%"><img src="docs/screenshots/export.webp" alt="Export dialog with HTML and plain text downloads"><br><sub><b>Export</b>: download HTML or plain text, or send a test email</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/brand-kit.webp" alt="Brand kits with primary and secondary colors and font"><br><sub><b>Brand kit</b>: your colors and fonts, applied to any template</sub></td>
+    <td width="50%"></td>
+  </tr>
+</table>
 
 ## Features
 

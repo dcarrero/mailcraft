@@ -1257,6 +1257,8 @@ function PropSelect({
         onChange={(e) => onChange(e.target.value)}
         className="rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1 text-xs text-text-primary"
       >
+        {/* A value set elsewhere (brand kit, imported template) stays visible */}
+        {!options.includes(value) && <option value={value}>{value.split(",")[0]}</option>}
         {options.map((o, i) => (
           <option key={o} value={o}>
             {optionLabels ? optionLabels[i] : o}

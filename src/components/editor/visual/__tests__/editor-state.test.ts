@@ -34,3 +34,24 @@ describe("editor state", () => {
     expect((next.document.blocks[1] as { content: string }).content).toBe("New");
   });
 });
+
+describe("columns", () => {
+  it("imports a Column without width as auto and exports it without a width", async () => {
+    const { parseJsxToDocument: jsxToDocument } = await import("../jsx-to-visual");
+    const { documentToJsx } = await import("../visual-to-jsx");
+    const doc = jsxToDocument(`<Html><Body><Row><Column style={{ width: 48 }}><Text>A</Text></Column><Column><Text>B</Text></Column></Row></Body></Html>`);
+    const cols = doc?.blocks.find((b) => b.type === "columns") as { columns: { width: string }[] } | undefined;
+    expect(cols?.columns.map((c) => c.width)).toEqual(["48px", "auto"]);
+    const jsx = documentToJsx(doc!);
+    expect(jsx).toContain("<Column style={{ width: '48px' }}>");
+    expect(jsx).toMatch(/<Column>\n/);
+  });
+
+  it("drops column widths that are not a plain size", async () => {
+    const { documentToJsx } = await import("../visual-to-jsx");
+    const columns = createDefaultBlock("columns") as EmailBlock & { columns: { width: string; blocks: EmailBlock[] }[] };
+    columns.columns[0].width = "10px' }} onClick={x} style={{ a: '";
+    const jsx = documentToJsx(stateWith([columns]).document);
+    expect(jsx).not.toContain("onClick");
+  });
+});

@@ -6,13 +6,34 @@
 
 [Changelog](CHANGELOG.md) · [Seguridad](SECURITY.md) · [Contribuir](CONTRIBUTING.md) · [English](README.md)
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-0.9.6-B8401F) ![Licencia: AGPL-3.0](https://img.shields.io/badge/licencia-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-0.9.7-B8401F) ![Licencia: AGPL-3.0](https://img.shields.io/badge/licencia-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 
 </div>
 
 ---
 
 MailCraft sirve para diseñar emails HTML responsive sin escribir código. Montas el email con bloques, ves el resultado al momento y exportas HTML limpio, texto plano o JSX de React Email. Es software libre, publicado con licencia AGPL-3.0.
+
+![Editor visual de MailCraft: lista de bloques, lienzo del email y panel de propiedades](docs/screenshots/editor-visual.webp)
+
+## Capturas
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/editor-preview.webp" alt="Vista previa del email tal como se enviará"><br><sub><b>Vista previa</b>: el email tal como se enviará</sub></td>
+    <td width="50%"><img src="docs/screenshots/editor-code.webp" alt="JSX de React Email generado a partir del diseño visual"><br><sub><b>Código</b>: JSX de React Email, HTML y texto plano, generados mientras editas</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/gallery.webp" alt="Galería de plantillas de email listas para usar, por categorías"><br><sub><b>Galería</b>: 27 plantillas para empezar, por categorías</sub></td>
+    <td width="50%"><img src="docs/screenshots/export.webp" alt="Ventana de exportación con descargas en HTML y texto plano"><br><sub><b>Exportar</b>: descarga HTML o texto plano, o envía un email de prueba</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/brand-kit.webp" alt="Kits de marca con colores principal y secundario y tipografía"><br><sub><b>Kit de marca</b>: tus colores y fuentes, aplicables a cualquier plantilla</sub></td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+<sub>La interfaz de MailCraft está en inglés.</sub>
 
 ## Funciones
 

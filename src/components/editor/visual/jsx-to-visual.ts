@@ -309,7 +309,9 @@ function elementToBlock(el: React.ReactElement): EmailBlock | null {
           const colBlocks: EmailBlock[] = [];
           walkChildren(colProps.children, colBlocks);
           columns.push({
-            width: (colStyle.width as string) ?? "50%",
+            // No width: the column takes the space the others leave
+            width: typeof colStyle.width === "number" ? `${colStyle.width}px`
+              : typeof colStyle.width === "string" ? colStyle.width : "auto",
             blocks: colBlocks,
           });
         }

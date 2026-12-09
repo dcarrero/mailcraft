@@ -271,7 +271,9 @@ function BlockToolbar({
   const btn = "flex h-6 min-w-6 items-center justify-center rounded-t bg-accent px-1.5 text-white";
   const label = blockLabel(type);
   return (
-    <div className="absolute -top-7 left-0 z-10 flex gap-1">
+    // Right edge: email text is mostly left-aligned, so the toolbar rarely
+    // covers the block above
+    <div className="absolute -top-7 right-0 z-10 flex gap-1">
       {dragHandleProps && (
         <button {...dragHandleProps.attributes} {...dragHandleProps.listeners} className={`${btn} cursor-grab active:cursor-grabbing`} aria-label={`Drag ${label} block`} title="Drag">
           <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -385,7 +387,11 @@ function DroppableColumn({
   return (
     <div
       ref={setNodeRef}
-      style={{ width, minHeight: 60 }}
+      style={
+        /px$/.test(width) ? { width, flexShrink: 0, minHeight: 60 }
+          : /%$/.test(width) ? { width, minWidth: 0, minHeight: 60 }
+          : { flex: 1, minWidth: 0, minHeight: 60 }
+      }
       className={`rounded border border-dashed transition-colors ${
         isOver
           ? "border-accent bg-accent-light/30"

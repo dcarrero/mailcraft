@@ -9,3 +9,4 @@ src/generated
 *.md
 !README.md
 tsconfig.tsbuildinfo
+docs

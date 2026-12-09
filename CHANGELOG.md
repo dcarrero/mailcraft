@@ -2,6 +2,16 @@
 
 All notable changes to MailCraft are documented here.
 
+## [0.9.7] — 2026-12-09
+
+### Added
+- Screenshots of the editor, preview, generated code, gallery, export and brand kit in both READMEs
+
+### Fixed
+- **Columns without a width** (common in gallery templates) were imported as 50%, so the preview and the exported email did not match the editor. They now take the space the other columns leave, in the editor and in the email. Column widths only accept plain sizes (`48px`, `50%`)
+- The selected block's toolbar sits on the right edge, so it no longer covers the text of the block above
+- Selectors in the properties panel (such as Font) show the current value when it was set elsewhere (brand kit, imported template), instead of the first option
+
 ## [0.9.6] — 2026-12-09
 
 ### Performance
