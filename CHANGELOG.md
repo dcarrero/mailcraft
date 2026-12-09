@@ -2,6 +2,15 @@
 
 All notable changes to MailCraft are documented here.
 
+## [0.10.0] — 2026-12-09
+
+### Added
+- **Interface in Spanish.** MailCraft follows the browser language (English or Spanish) and the choice can be changed in Settings or in the footer; it is saved in a cookie. Everything the user reads is translated: navigation, editor and properties panel, block names, dialogs, messages and errors from the server, validation, the sign-in email, the landing page, the gallery, sign-in and the legal pages (with their own Spanish text). Dates follow the language too. The email content itself (template texts, default blocks) is not translated
+- A test fails when a text has no Spanish entry, when placeholders differ or when an entry is no longer used; end-to-end tests cover the language detection and both switchers
+
+### Changed
+- The code block's language field is labelled "Code language"
+
 ## [0.9.10] — 2026-12-09
 
 ### Added

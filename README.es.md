@@ -6,7 +6,7 @@
 
 [Changelog](CHANGELOG.md) · [Seguridad](SECURITY.md) · [Contribuir](CONTRIBUTING.md) · [English](README.md)
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-0.9.10-B8401F) ![Licencia: AGPL-3.0](https://img.shields.io/badge/licencia-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-0.10.0-B8401F) ![Licencia: AGPL-3.0](https://img.shields.io/badge/licencia-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 
 </div>
 
@@ -33,14 +33,13 @@ MailCraft sirve para diseñar emails HTML responsive sin escribir código. Monta
   </tr>
 </table>
 
-<sub>La interfaz de MailCraft está en inglés.</sub>
-
 ## Funciones
 
 - **Editor visual** con 30 tipos de bloque: texto, títulos, botones, imágenes, columnas, tablas, tarjetas, hero, vídeo, cita, cuenta atrás, valoración, progreso, etiqueta, acordeón, mapa, firma, menú, HTML libre y más
 - **Arrastrar y soltar** desde la barra lateral, entre columnas y dentro del lienzo, con deshacer y rehacer
 - **Cabeceras y pies prediseñados**: 12 diseños de cabecera y 10 de pie
 - **Cinco vistas**: Visual, Vista previa, React JSX, HTML y Texto plano
+- **Interfaz en castellano e inglés**: sigue el idioma del navegador y se puede cambiar en Ajustes o en el pie de página
 - **Galería** de 27 plantillas listas para usar (bienvenida, transaccionales, newsletter, marketing, notificaciones…) que se clonan con un clic
 - **Kits de marca**: colores, logo, tipografías y pie que se aplican a toda la plantilla, con 20 kits predefinidos y 29 fuentes
 - **Exportación** a HTML o texto plano, y envío de un email de prueba a tu propia dirección

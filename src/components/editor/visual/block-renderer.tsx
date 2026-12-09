@@ -1,6 +1,7 @@
 "use client";
 
 import { EmailBlock } from "./types";
+import { useT } from "@/lib/i18n/client";
 
 interface BlockRendererProps {
   block: EmailBlock;
@@ -74,6 +75,7 @@ function SocialIcon({ platform, size = 18, color = "#FFFFFF" }: { platform: stri
 // ─── Block Renderer ───────────────────────────────────
 
 export function BlockRenderer({ block, compact }: BlockRendererProps) {
+  const t = useT();
   // In compact mode (inside columns), use tighter padding
   const pad = (defaultPad: string) => compact ? "8px 12px" : defaultPad;
 
@@ -308,7 +310,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
                 color: "#6B7280",
               }}
             >
-              Click to add image
+              {t("Click to add image")}
             </div>
           )}
         </div>
@@ -426,7 +428,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
                 color: "#6B7280",
               }}
             >
-              Drop blocks here
+              {t("Drop blocks here")}
             </div>
           ) : (
             block.blocks.map((childBlock) => (
@@ -779,10 +781,10 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
               <circle cx="12" cy="12" r="3" />
             </svg>
             <span style={{ fontWeight: 500, color: "#B8401F", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5 }}>
-              Preview
+              {t("Preview")}
             </span>
             <span style={{ flex: 1, color: "#6B7280", fontStyle: "italic" }}>
-              {block.text || "No preview text set"}
+              {block.text || t("No preview text set")}
             </span>
           </div>
         </div>
@@ -853,7 +855,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
           ) : (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 200, borderRadius: block.borderRadius ?? 8, border: "2px dashed #E5E5E3", backgroundColor: "rgba(240,240,238,0.3)", fontSize: 13, color: "#6B7280", gap: 8 }}>
               <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><polygon points="10 8 16 12 10 16 10 8" /></svg>
-              Add video thumbnail
+              {t("Add video thumbnail")}
             </div>
           )}
         </div>
@@ -866,7 +868,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
             {block.imageSrc ? (
               <img src={block.imageSrc} alt={block.title} style={{ width: "100%", height: block.imageHeight ?? 180, objectFit: "cover", display: "block" }} />
             ) : (
-              <div style={{ height: block.imageHeight ?? 180, backgroundColor: "#F0F0EE", display: "flex", alignItems: "center", justifyContent: "center", color: "#6B7280", fontSize: 13 }}>Card image</div>
+              <div style={{ height: block.imageHeight ?? 180, backgroundColor: "#F0F0EE", display: "flex", alignItems: "center", justifyContent: "center", color: "#6B7280", fontSize: 13 }}>{t("Card image")}</div>
             )}
             <div style={{ padding: "16px 20px" }}>
               <p style={{ fontSize: 16, fontWeight: 700, color: "#1A1A1A", margin: "0 0 6px" }}>{block.title}</p>
@@ -1062,7 +1064,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" />
               </svg>
               <div style={{ fontSize: 12, fontWeight: 500 }}>{block.address}</div>
-              <div style={{ fontSize: 10, marginTop: 4, color: "#9CA3AF" }}>Static map · Click to open</div>
+              <div style={{ fontSize: 10, marginTop: 4, color: "#9CA3AF" }}>{t("Static map · Click to open")}</div>
             </div>
           </div>
         </div>
@@ -1074,7 +1076,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
           <div style={{ fontFamily: "monospace", fontSize: 12, lineHeight: 1.6, color: "#4B4B4B", backgroundColor: "#FAFAF8", border: "1px solid #E5E5E3", borderRadius: 6, padding: "12px 16px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8, paddingBottom: 8, borderBottom: "1px solid #F0F0EE", fontSize: 10, color: "#6B7280", fontFamily: "sans-serif", textTransform: "uppercase", letterSpacing: 0.5 }}>
               <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="#6B7280" strokeWidth={2}><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>
-              Raw HTML
+              {t("Raw HTML")}
             </div>
             <pre style={{ margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{block.html}</pre>
           </div>
@@ -1084,7 +1086,7 @@ export function BlockRenderer({ block, compact }: BlockRendererProps) {
     default:
       return (
         <div style={{ padding: "16px 32px", fontSize: 13, color: "#6B7280" }}>
-          Unknown block type
+          {t("Unknown block type")}
         </div>
       );
   }

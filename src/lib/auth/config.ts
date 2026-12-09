@@ -6,11 +6,26 @@ import { consumeRateLimits, envLimit, getClientIp } from "@/lib/rate-limit-db";
 import { sendEmail } from "@/lib/email/send";
 import { prisma } from "@/lib/db";
 import { getSiteUrl } from "@/lib/site";
+import { LOCALE_COOKIE, pickLocale, type Locale } from "@/lib/i18n/config";
+import { messagesFor } from "@/lib/i18n/messages";
+import { getLocale } from "@/lib/i18n/server";
+import { makeT, type T } from "@/lib/i18n/translate";
 
-function brandedMagicLinkHtml(url: string): string {
+/** Language of the person asking for the link: their saved choice or browser languages. */
+async function requesterLocale(request?: Request): Promise<Locale> {
+  if (!request) return getLocale();
+  const cookie = request.headers
+    .get("cookie")
+    ?.split(";")
+    .map((c) => c.trim().split("="))
+    .find(([name]) => name === LOCALE_COOKIE)?.[1];
+  return pickLocale(cookie, request.headers.get("accept-language"));
+}
+
+function brandedMagicLinkHtml(url: string, t: T, locale: Locale): string {
   return `
 <!DOCTYPE html>
-<html>
+<html lang="${locale}">
 <head><meta charset="utf-8" /></head>
 <body style="margin:0;padding:0;background-color:#FAFAF8;font-family:Arial,sans-serif">
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 20px">
@@ -22,34 +37,34 @@ function brandedMagicLinkHtml(url: string): string {
               <div style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background-color:#B8401F">
                 <span style="font-size:20px;color:#FFFFFF">&#9993;</span>
               </div>
-              <h1 style="margin:16px 0 0;font-size:22px;font-weight:700;color:#1A1A1A">Sign in to MailCraft</h1>
+              <h1 style="margin:16px 0 0;font-size:22px;font-weight:700;color:#1A1A1A">${t("Sign in to MailCraft")}</h1>
             </td>
           </tr>
           <tr>
             <td style="padding:0 40px 16px;text-align:center">
               <p style="margin:0;font-size:15px;line-height:24px;color:#4B4B4B">
-                Click the button below to sign in to your account. This link expires in 24 hours.
+                ${t("Click the button below to sign in to your account. This link expires in 24 hours.")}
               </p>
             </td>
           </tr>
           <tr>
             <td style="padding:8px 40px 32px;text-align:center">
               <a href="${url}" style="display:inline-block;padding:14px 32px;background-color:#B8401F;color:#FFFFFF;font-size:16px;font-weight:700;text-decoration:none;border-radius:8px">
-                Sign in to MailCraft
+                ${t("Sign in to MailCraft")}
               </a>
             </td>
           </tr>
           <tr>
             <td style="padding:0 40px 24px;text-align:center">
               <p style="margin:0;font-size:12px;line-height:18px;color:#9CA3AF">
-                If you didn't request this, you can safely ignore this email.
+                ${t("If you didn't request this, you can safely ignore this email.")}
               </p>
             </td>
           </tr>
           <tr>
             <td style="padding:16px 40px;border-top:1px solid #F0F0EE;text-align:center">
               <p style="margin:0;font-size:11px;color:#9CA3AF">
-                <a href="${getSiteUrl()}" style="color:#B8401F;text-decoration:none;font-weight:600">MailCraft</a> — Build beautiful emails, visually.
+                <a href="${getSiteUrl()}" style="color:#B8401F;text-decoration:none;font-weight:600">MailCraft</a> — ${t("Build beautiful emails, visually.")}
               </p>
             </td>
           </tr>
@@ -116,11 +131,15 @@ function getProviders() {
         throw new Error("Too many sign-in attempts. Please try again later.");
       }
 
+      // Written in the requester's language (English if unknown)
+      const locale = await requesterLocale(request);
+      const t = makeT(messagesFor(locale));
+
       // Send via best available method (SMTP > Resend > console)
       await sendEmail({
         to: identifier,
-        subject: "Sign in to MailCraft",
-        html: brandedMagicLinkHtml(url),
+        subject: t("Sign in to MailCraft"),
+        html: brandedMagicLinkHtml(url, t, locale),
       });
     },
   });

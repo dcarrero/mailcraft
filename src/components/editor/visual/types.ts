@@ -1,3 +1,5 @@
+import { msg } from "@/lib/i18n/translate";
+
 // ─── Shared Styles ─────────────────────────────────
 
 export interface BlockStyles {
@@ -356,50 +358,92 @@ export interface BlockDefinition {
 
 export const BLOCK_DEFINITIONS: BlockDefinition[] = [
   // Content
-  { type: "text", label: "Text", icon: "type", category: "content" },
-  { type: "heading", label: "Heading", icon: "heading", category: "content" },
-  { type: "link", label: "Link", icon: "link", category: "content" },
-  { type: "list", label: "List", icon: "list", category: "content" },
-  { type: "quote", label: "Quote", icon: "quote", category: "content" },
-  { type: "markdown", label: "Markdown", icon: "file-text", category: "content" },
-  { type: "codeblock", label: "Code", icon: "code", category: "content" },
+  { type: "text", label: msg("Text"), icon: "type", category: "content" },
+  { type: "heading", label: msg("Heading"), icon: "heading", category: "content" },
+  { type: "link", label: msg("Link"), icon: "link", category: "content" },
+  { type: "list", label: msg("List"), icon: "list", category: "content" },
+  { type: "quote", label: msg("Quote"), icon: "quote", category: "content" },
+  { type: "markdown", label: msg("Markdown"), icon: "file-text", category: "content" },
+  { type: "codeblock", label: msg("Code"), icon: "code", category: "content" },
   // Media
-  { type: "image", label: "Image", icon: "image", category: "media" },
-  { type: "button", label: "Button", icon: "mouse-pointer-click", category: "media" },
-  { type: "video", label: "Video", icon: "play", category: "media" },
-  { type: "card", label: "Card", icon: "card", category: "media" },
-  { type: "hero", label: "Hero", icon: "hero", category: "media" },
+  { type: "image", label: msg("Image"), icon: "image", category: "media" },
+  { type: "button", label: msg("Button"), icon: "mouse-pointer-click", category: "media" },
+  { type: "video", label: msg("Video"), icon: "play", category: "media" },
+  { type: "card", label: msg("Card"), icon: "card", category: "media" },
+  { type: "hero", label: msg("Hero"), icon: "hero", category: "media" },
   // Layout
-  { type: "columns", label: "Columns", icon: "columns-2", category: "layout" },
-  { type: "container", label: "Container", icon: "box", category: "layout" },
-  { type: "table", label: "Table", icon: "table", category: "layout" },
-  { type: "spacer", label: "Spacer", icon: "move-vertical", category: "layout" },
-  { type: "divider", label: "Divider", icon: "minus", category: "layout" },
+  { type: "columns", label: msg("Columns"), icon: "columns-2", category: "layout" },
+  { type: "container", label: msg("Container"), icon: "box", category: "layout" },
+  { type: "table", label: msg("Table"), icon: "table", category: "layout" },
+  { type: "spacer", label: msg("Spacer"), icon: "move-vertical", category: "layout" },
+  { type: "divider", label: msg("Divider"), icon: "minus", category: "layout" },
   // Compound
-  { type: "header", label: "Header", icon: "panel-top", category: "compound" },
-  { type: "footer", label: "Footer", icon: "panel-bottom", category: "compound" },
-  { type: "social", label: "Social", icon: "share-2", category: "compound" },
-  { type: "menu", label: "Menu", icon: "menu", category: "compound" },
-  { type: "signature", label: "Signature", icon: "signature", category: "compound" },
+  { type: "header", label: msg("Header"), icon: "panel-top", category: "compound" },
+  { type: "footer", label: msg("Footer"), icon: "panel-bottom", category: "compound" },
+  { type: "social", label: msg("Social"), icon: "share-2", category: "compound" },
+  { type: "menu", label: msg("Menu"), icon: "menu", category: "compound" },
+  { type: "signature", label: msg("Signature"), icon: "signature", category: "compound" },
   // Data
-  { type: "countdown", label: "Countdown", icon: "timer", category: "media" },
-  { type: "rating", label: "Rating", icon: "star", category: "media" },
-  { type: "progress", label: "Progress", icon: "progress", category: "media" },
-  { type: "badge", label: "Badge", icon: "badge", category: "content" },
-  { type: "accordion", label: "Accordion", icon: "accordion", category: "content" },
-  { type: "map", label: "Map", icon: "map", category: "media" },
+  { type: "countdown", label: msg("Countdown"), icon: "timer", category: "media" },
+  { type: "rating", label: msg("Rating"), icon: "star", category: "media" },
+  { type: "progress", label: msg("Progress"), icon: "progress", category: "media" },
+  { type: "badge", label: msg("Badge"), icon: "badge", category: "content" },
+  { type: "accordion", label: msg("Accordion"), icon: "accordion", category: "content" },
+  { type: "map", label: msg("Map"), icon: "map", category: "media" },
   // Meta
-  { type: "preview", label: "Preview Text", icon: "eye", category: "meta" },
-  { type: "rawhtml", label: "Raw HTML", icon: "code-xml", category: "meta" },
+  { type: "preview", label: msg("Preview Text"), icon: "eye", category: "meta" },
+  { type: "rawhtml", label: msg("Raw HTML"), icon: "code-xml", category: "meta" },
 ];
 
 export const BLOCK_CATEGORIES = [
-  { key: "content", label: "Content" },
-  { key: "media", label: "Media" },
-  { key: "layout", label: "Layout" },
-  { key: "compound", label: "Compound" },
-  { key: "meta", label: "Meta" },
+  { key: "content", label: msg("Content") },
+  { key: "media", label: msg("Media") },
+  { key: "layout", label: msg("Layout") },
+  { key: "compound", label: msg("Compound") },
+  { key: "meta", label: msg("Meta") },
 ] as const;
+
+/**
+ * Name of each block type as the editor shows it ("Text block, 2 of 4").
+ * Translate with t(blockTypeName(type)).
+ */
+const BLOCK_TYPE_NAMES: Record<BlockType, string> = {
+  text: msg("Text"),
+  heading: msg("Heading"),
+  link: msg("Link"),
+  list: msg("List"),
+  markdown: msg("Markdown"),
+  codeblock: msg("Codeblock"),
+  image: msg("Image"),
+  button: msg("Button"),
+  divider: msg("Divider"),
+  spacer: msg("Spacer"),
+  columns: msg("Columns"),
+  container: msg("Container"),
+  header: msg("Header"),
+  footer: msg("Footer"),
+  social: msg("Social"),
+  table: msg("Table"),
+  quote: msg("Quote"),
+  video: msg("Video"),
+  card: msg("Card"),
+  hero: msg("Hero"),
+  signature: msg("Signature"),
+  menu: msg("Menu"),
+  rawhtml: msg("Rawhtml"),
+  countdown: msg("Countdown"),
+  rating: msg("Rating"),
+  progress: msg("Progress"),
+  badge: msg("Badge"),
+  accordion: msg("Accordion"),
+  map: msg("Map"),
+  preview: msg("Preview"),
+};
+
+export function blockTypeName(type: string): string {
+  return BLOCK_TYPE_NAMES[type as BlockType] ?? type.charAt(0).toUpperCase() + type.slice(1);
+}
+
 
 // ─── Default Block Factory ─────────────────────────
 

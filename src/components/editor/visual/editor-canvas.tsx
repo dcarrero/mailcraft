@@ -8,8 +8,9 @@ import {
 } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { EmailBlock, BlockType, ColumnsBlock } from "./types";
+import { EmailBlock, BlockType, ColumnsBlock, blockTypeName } from "./types";
 import { BlockRenderer } from "./block-renderer";
+import { useT } from "@/lib/i18n/client";
 
 interface EditorCanvasProps {
   blocks: EmailBlock[];
@@ -25,10 +26,6 @@ interface EditorCanvasProps {
 }
 
 const EDITABLE_INLINE = ["text", "heading", "button", "link"];
-
-function blockLabel(type: string) {
-  return type.charAt(0).toUpperCase() + type.slice(1);
-}
 
 /** Move keyboard focus to the block at `index` (top level). */
 function focusBlockAt(index: number) {
@@ -47,6 +44,7 @@ export function EditorCanvas({
   onAddToColumn,
   onMove,
 }: EditorCanvasProps) {
+  const t = useT();
   return (
     <div
       data-editor-canvas
@@ -65,15 +63,14 @@ export function EditorCanvas({
               <svg className="mx-auto mb-3 h-10 w-10 text-text-muted opacity-30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 5 9-5" />
               </svg>
-              <p className="text-sm font-medium text-text-secondary">Drag blocks here to start</p>
-              <p className="mt-1 text-xs text-text-muted">or choose a block from the sidebar (click or Enter)</p>
+              <p className="text-sm font-medium text-text-secondary">{t("Drag blocks here to start")}</p>
+              <p className="mt-1 text-xs text-text-muted">{t("or choose a block from the sidebar (click or Enter)")}</p>
             </div>
           </div>
         ) : (
           <SortableContext items={blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
             <p id="canvas-help" className="sr-only">
-              Use the up and down arrows to move between blocks, Enter to select or edit,
-              Alt with the arrows to reorder, and Delete to remove the selected block.
+              {t("Use the up and down arrows to move between blocks, Enter to select or edit, Alt with the arrows to reorder, and Delete to remove the selected block.")}
             </p>
             {blocks.map((block, index) => (
               <SortableBlock
@@ -135,6 +132,7 @@ const SortableBlock = memo(function SortableBlock({
   onUpdate: (id: string, updates: Partial<EmailBlock>) => void;
   onAddToColumn: (parentId: string, columnIndex: number, blockType: BlockType) => void;
 }) {
+  const t = useT();
   const [editing, setEditing] = useState(false);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id });
 
@@ -198,7 +196,7 @@ const SortableBlock = memo(function SortableBlock({
       tabIndex={0}
       role="button"
       aria-pressed={isSelected}
-      aria-label={`${blockLabel(block.type)} block, ${index + 1} of ${total}`}
+      aria-label={t("{type} block, {position} of {total}", { type: t(blockTypeName(block.type)), position: index + 1, total })}
       aria-describedby="canvas-help"
       onKeyDown={handleKeyDown}
       className={`group/block relative cursor-pointer ${
@@ -268,41 +266,42 @@ function BlockToolbar({
   onMoveUp?: () => void;
   onMoveDown?: () => void;
 }) {
+  const t = useT();
   const btn = "flex h-6 min-w-6 items-center justify-center rounded-t bg-accent px-1.5 text-white";
-  const label = blockLabel(type);
+  const label = t(blockTypeName(type));
   return (
     // Right edge: email text is mostly left-aligned, so the toolbar rarely
     // covers the block above
     <div className="absolute -top-7 right-0 z-10 flex gap-1">
       {dragHandleProps && (
-        <button {...dragHandleProps.attributes} {...dragHandleProps.listeners} className={`${btn} cursor-grab active:cursor-grabbing`} aria-label={`Drag ${label} block`} title="Drag">
+        <button {...dragHandleProps.attributes} {...dragHandleProps.listeners} className={`${btn} cursor-grab active:cursor-grabbing`} aria-label={t("Drag {type} block", { type: label })} title={t("Drag")}>
           <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" />
           </svg>
         </button>
       )}
       {onMoveUp && (
-        <button onClick={(e) => { e.stopPropagation(); onMoveUp(); }} className={btn} aria-label={`Move ${label} block up`} title="Move up">
+        <button onClick={(e) => { e.stopPropagation(); onMoveUp(); }} className={btn} aria-label={t("Move {type} block up", { type: label })} title={t("Move up")}>
           <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
         </button>
       )}
       {onMoveDown && (
-        <button onClick={(e) => { e.stopPropagation(); onMoveDown(); }} className={btn} aria-label={`Move ${label} block down`} title="Move down">
+        <button onClick={(e) => { e.stopPropagation(); onMoveDown(); }} className={btn} aria-label={t("Move {type} block down", { type: label })} title={t("Move down")}>
           <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M19 12l-7 7-7-7" /></svg>
         </button>
       )}
-      <button onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className={btn} aria-label={`Duplicate ${label} block`} title="Duplicate">
+      <button onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className={btn} aria-label={t("Duplicate {type} block", { type: label })} title={t("Duplicate")}>
         <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
         </svg>
       </button>
-      <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className={btn} aria-label={`Delete ${label} block`} title="Delete">
+      <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className={btn} aria-label={t("Delete {type} block", { type: label })} title={t("Delete")}>
         <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
         </svg>
       </button>
       <span aria-hidden="true" className="flex items-center rounded-t bg-accent px-2 text-[11px] font-medium text-white capitalize">
-        {type}
+        {label}
       </span>
     </div>
   );
@@ -378,6 +377,7 @@ function DroppableColumn({
   onDuplicate: (id: string) => void;
   onAddToColumn: (parentId: string, columnIndex: number, blockType: BlockType) => void;
 }) {
+  const t = useT();
   const droppableId = `col:${parentId}:${colIdx}`;
   const { setNodeRef, isOver } = useDroppable({
     id: droppableId,
@@ -402,7 +402,7 @@ function DroppableColumn({
       {blocks.length === 0 ? (
         <div className="flex h-full min-h-[60px] flex-col items-center justify-center p-2">
           <span className={`text-[10px] ${isOver ? "font-medium text-accent" : "text-text-muted"}`}>
-            {isOver ? "Drop here" : "Drag or click +"}
+            {isOver ? t("Drop here") : t("Drag or click +")}
           </span>
           {!isOver && (
             <AddBlockInline parentId={parentId} colIdx={colIdx} onAddToColumn={onAddToColumn} />
@@ -459,7 +459,9 @@ function SortableColumnChild({
   onDelete: () => void;
   onDuplicate: () => void;
 }) {
+  const t = useT();
   const [editing, setEditing] = useState(false);
+  const label = t(blockTypeName(block.type));
   const {
     attributes,
     listeners,
@@ -517,23 +519,23 @@ function SortableColumnChild({
 
       {isSelected && !editing && (
         <div className="absolute -top-7 right-0 z-20 flex gap-1">
-          <button {...attributes} {...listeners} className="flex h-6 min-w-6 cursor-grab items-center justify-center rounded-t bg-accent px-1 active:cursor-grabbing" aria-label={`Drag ${blockLabel(block.type)} block`} title="Drag">
+          <button {...attributes} {...listeners} className="flex h-6 min-w-6 cursor-grab items-center justify-center rounded-t bg-accent px-1 active:cursor-grabbing" aria-label={t("Drag {type} block", { type: label })} title={t("Drag")}>
             <svg aria-hidden="true" className="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" />
             </svg>
           </button>
-          <button onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className="flex h-6 min-w-6 items-center justify-center rounded-t bg-accent px-1" aria-label={`Duplicate ${blockLabel(block.type)} block`} title="Duplicate">
+          <button onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className="flex h-6 min-w-6 items-center justify-center rounded-t bg-accent px-1" aria-label={t("Duplicate {type} block", { type: label })} title={t("Duplicate")}>
             <svg aria-hidden="true" className="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
             </svg>
           </button>
-          <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="flex h-6 min-w-6 items-center justify-center rounded-t bg-accent px-1" aria-label={`Delete ${blockLabel(block.type)} block`} title="Delete">
+          <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="flex h-6 min-w-6 items-center justify-center rounded-t bg-accent px-1" aria-label={t("Delete {type} block", { type: label })} title={t("Delete")}>
             <svg aria-hidden="true" className="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
             </svg>
           </button>
           <span aria-hidden="true" className="flex items-center rounded-t bg-accent px-1.5 text-[10px] font-medium text-white capitalize">
-            {block.type}
+            {label}
           </span>
         </div>
       )}
@@ -558,6 +560,7 @@ function AddBlockInline({
   colIdx: number;
   onAddToColumn: (parentId: string, columnIndex: number, blockType: BlockType) => void;
 }) {
+  const t = useT();
   const [showMenu, setShowMenu] = useState(false);
 
   if (!showMenu) {
@@ -565,14 +568,14 @@ function AddBlockInline({
       <div className="flex justify-center py-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/block:opacity-100 group-focus-within/block:opacity-100">
         <button
           type="button"
-          aria-label={`Add a block to column ${colIdx + 1}`}
+          aria-label={t("Add a block to column {number}", { number: colIdx + 1 })}
           onClick={(e) => { e.stopPropagation(); setShowMenu(true); }}
           className="flex h-6 items-center gap-0.5 rounded px-2 text-[11px] text-accent hover:bg-accent-light"
         >
           <svg aria-hidden="true" className="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-          Add
+          {t("Add")}
         </button>
       </div>
     );
@@ -580,23 +583,26 @@ function AddBlockInline({
 
   return (
     <div className="flex flex-wrap justify-center gap-1 border-t border-dashed border-accent/20 p-1.5">
-      {(["text", "heading", "button", "image", "divider", "spacer"] as BlockType[]).map((t) => (
-        <button
-          key={t}
-          onClick={(e) => {
-            e.stopPropagation();
-            onAddToColumn(parentId, colIdx, t);
-            setShowMenu(false);
-          }}
-          className="h-6 rounded bg-accent-light px-2 text-[11px] font-medium text-accent hover:bg-accent/20"
-          aria-label={`Add ${t} block`}
-        >
-          + {t}
-        </button>
-      ))}
+      {(["text", "heading", "button", "image", "divider", "spacer"] as BlockType[]).map((type) => {
+        const name = t(blockTypeName(type)).toLowerCase();
+        return (
+          <button
+            key={type}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddToColumn(parentId, colIdx, type);
+              setShowMenu(false);
+            }}
+            className="h-6 rounded bg-accent-light px-2 text-[11px] font-medium text-accent hover:bg-accent/20"
+            aria-label={t("Add {type} block", { type: name })}
+          >
+            + {name}
+          </button>
+        );
+      })}
       <button
         onClick={(e) => { e.stopPropagation(); setShowMenu(false); }}
-        aria-label="Cancel"
+        aria-label={t("Cancel")}
         className="h-6 w-6 rounded text-[11px] text-text-muted hover:bg-border-muted"
       >
         &times;

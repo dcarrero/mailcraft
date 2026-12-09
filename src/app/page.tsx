@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { SiteCredits } from "@/components/layout/site-footer";
+import { getT } from "@/lib/i18n/server";
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const t = await getT();
   return (
     <div className="flex min-h-screen flex-col">
       {/* ── Navigation ── */}
-      <nav aria-label="Main" className="mx-auto flex w-full max-w-[1120px] items-center justify-between px-6 py-5 lg:px-0">
+      <nav aria-label={t("Main")} className="mx-auto flex w-full max-w-[1120px] items-center justify-between px-6 py-5 lg:px-0">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-accent">
             <svg
@@ -34,13 +36,13 @@ export default function LandingPage() {
             href="/login"
             className="text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
           >
-            Sign in
+            {t("Sign in")}
           </Link>
           <Link
             href="/login"
             className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-text-inverse transition-colors hover:bg-accent-hover"
           >
-            Get started free
+            {t("Get started free")}
           </Link>
         </div>
       </nav>
@@ -50,26 +52,26 @@ export default function LandingPage() {
       <section className="mx-auto w-full max-w-[1120px] px-6 pt-16 pb-20 lg:px-0 lg:pt-24 lg:pb-28">
         <div className="max-w-2xl">
           <h1 className="font-display text-[2.5rem] leading-[1.1] text-text-primary sm:text-[3.5rem]">
-            Build beautiful emails,{" "}
-            <span className="italic">visually.</span>
+            {t("Build beautiful emails,")}{" "}
+            <span className="italic">{t("visually.")}</span>
           </h1>
           <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-text-secondary">
-            MailCraft is the free email template builder with a visual drag
-            &amp; drop editor and React Email under the hood. No design skills
-            needed.
+            {t(
+              "MailCraft is the free email template builder with a visual drag & drop editor and React Email under the hood. No design skills needed."
+            )}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/login"
               className="rounded-full bg-accent px-7 py-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-accent-hover"
             >
-              Start building — it&apos;s free
+              {t("Start building — it's free")}
             </Link>
             <Link
               href="/gallery"
               className="rounded-full border border-border px-7 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-border-muted"
             >
-              Browse templates
+              {t("Browse templates")}
             </Link>
           </div>
         </div>
@@ -81,14 +83,14 @@ export default function LandingPage() {
             <div className="h-2.5 w-2.5 rounded-full bg-border" />
             <div className="h-2.5 w-2.5 rounded-full bg-border" />
             <span className="ml-3 text-xs text-text-muted">
-              MailCraft Editor
+              {t("MailCraft Editor")}
             </span>
           </div>
           <div className="flex h-[320px] sm:h-[380px]">
             {/* Sidebar blocks */}
             <div className="hidden w-[180px] flex-shrink-0 border-r border-border-muted bg-bg p-3 sm:block">
               <div className="mb-2 text-[11px] font-semibold tracking-wide text-text-muted uppercase">
-                Blocks
+                {t("Blocks")}
               </div>
               <div className="space-y-2">
                 <div className="h-7 rounded-[6px] bg-border-muted" />
@@ -116,7 +118,7 @@ export default function LandingPage() {
             {/* Properties panel */}
             <div className="hidden w-[200px] flex-shrink-0 border-l border-border-muted bg-bg p-3 md:block">
               <div className="mb-2 text-[11px] font-semibold tracking-wide text-text-muted uppercase">
-                Properties
+                {t("Properties")}
               </div>
               <div className="space-y-3">
                 <div>
@@ -150,10 +152,10 @@ export default function LandingPage() {
       <section className="border-t border-border-muted bg-surface">
         <div className="mx-auto w-full max-w-[1120px] px-6 py-20 lg:px-0 lg:py-28">
           <p className="text-sm font-semibold tracking-wide text-accent uppercase">
-            Everything you need
+            {t("Everything you need")}
           </p>
           <h2 className="mt-2 max-w-md font-display text-[1.75rem] text-text-primary">
-            The tools to go from blank canvas to inbox
+            {t("The tools to go from blank canvas to inbox")}
           </h2>
 
           <div className="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
@@ -168,10 +170,10 @@ export default function LandingPage() {
                 </svg>
               </div>
               <h3 className="text-[15px] font-semibold text-text-primary">
-                Visual Editor
+                {t("Visual Editor")}
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-text-muted">
-                Drag, drop, customize. 16 block types from headings to buttons, columns to dividers.
+                {t("Drag, drop, customize. 16 block types from headings to buttons, columns to dividers.")}
               </p>
             </div>
 
@@ -187,7 +189,7 @@ export default function LandingPage() {
                 React Email
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-text-muted">
-                Production-grade JSX under the hood. Every template compiles to bullet-proof HTML.
+                {t("Production-grade JSX under the hood. Every template compiles to bullet-proof HTML.")}
               </p>
             </div>
 
@@ -200,10 +202,10 @@ export default function LandingPage() {
                 </svg>
               </div>
               <h3 className="text-[15px] font-semibold text-text-primary">
-                27 Templates
+                {t("27 Templates")}
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-text-muted">
-                Gallery of professionally designed templates. Pick one and make it yours.
+                {t("Gallery of professionally designed templates. Pick one and make it yours.")}
               </p>
             </div>
 
@@ -218,10 +220,10 @@ export default function LandingPage() {
                 </svg>
               </div>
               <h3 className="text-[15px] font-semibold text-text-primary">
-                Brand Kit
+                {t("Brand Kit")}
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-text-muted">
-                Define your colors, fonts, and logo once. Apply your brand to any template instantly.
+                {t("Define your colors, fonts, and logo once. Apply your brand to any template instantly.")}
               </p>
             </div>
 
@@ -235,10 +237,10 @@ export default function LandingPage() {
                 </svg>
               </div>
               <h3 className="text-[15px] font-semibold text-text-primary">
-                Export Anywhere
+                {t("Export Anywhere")}
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-text-muted">
-                Download clean HTML or send test emails. Works with every ESP on the planet.
+                {t("Download clean HTML or send test emails. Works with every ESP on the planet.")}
               </p>
             </div>
 
@@ -253,10 +255,10 @@ export default function LandingPage() {
                 </svg>
               </div>
               <h3 className="text-[15px] font-semibold text-text-primary">
-                Code View
+                {t("Code View")}
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-text-muted">
-                See JSX, HTML, and plain text. Full CodeMirror 6 editor for developers who want control.
+                {t("See JSX, HTML, and plain text. Full CodeMirror 6 editor for developers who want control.")}
               </p>
             </div>
           </div>
@@ -267,10 +269,10 @@ export default function LandingPage() {
       <section className="border-t border-border-muted">
         <div className="mx-auto w-full max-w-[1120px] px-6 py-20 lg:px-0 lg:py-28">
           <p className="text-sm font-semibold tracking-wide text-accent uppercase">
-            How it works
+            {t("How it works")}
           </p>
           <h2 className="mt-2 font-display text-[1.75rem] text-text-primary">
-            Three steps. Zero friction.
+            {t("Three steps. Zero friction.")}
           </h2>
 
           <div className="mt-14 grid gap-12 sm:grid-cols-3">
@@ -279,10 +281,10 @@ export default function LandingPage() {
                 1
               </span>
               <h3 className="text-[15px] font-semibold text-text-primary">
-                Pick a template or start blank
+                {t("Pick a template or start blank")}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
-                Choose from 27 professionally designed templates or begin with an empty canvas.
+                {t("Choose from 27 professionally designed templates or begin with an empty canvas.")}
               </p>
             </div>
             <div className="relative pl-12">
@@ -290,10 +292,10 @@ export default function LandingPage() {
                 2
               </span>
               <h3 className="text-[15px] font-semibold text-text-primary">
-                Customize with drag &amp; drop
+                {t("Customize with drag & drop")}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
-                Add blocks, edit text, change colors. The visual editor makes it feel like designing a page, not coding a table.
+                {t("Add blocks, edit text, change colors. The visual editor makes it feel like designing a page, not coding a table.")}
               </p>
             </div>
             <div className="relative pl-12">
@@ -301,10 +303,10 @@ export default function LandingPage() {
                 3
               </span>
               <h3 className="text-[15px] font-semibold text-text-primary">
-                Export HTML and send
+                {t("Export HTML and send")}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
-                Download the compiled HTML, copy it, or send a test email. It works in every inbox.
+                {t("Download the compiled HTML, copy it, or send a test email. It works in every inbox.")}
               </p>
             </div>
           </div>
@@ -317,17 +319,17 @@ export default function LandingPage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="text-sm font-semibold tracking-wide text-accent uppercase">
-                Template gallery
+                {t("Template gallery")}
               </p>
               <h2 className="mt-2 font-display text-[1.75rem] text-text-primary">
-                Start with something beautiful
+                {t("Start with something beautiful")}
               </h2>
             </div>
             <Link
               href="/gallery"
               className="text-sm font-medium text-accent transition-colors hover:text-accent-hover"
             >
-              View all templates &rarr;
+              {t("View all templates")} &rarr;
             </Link>
           </div>
 
@@ -345,9 +347,9 @@ export default function LandingPage() {
               </div>
               <div className="px-4 py-3">
                 <h3 className="text-sm font-semibold text-text-primary">
-                  Welcome Series
+                  {t("Welcome Series")}
                 </h3>
-                <p className="text-xs text-text-muted">Onboarding</p>
+                <p className="text-xs text-text-muted">{t("Onboarding")}</p>
               </div>
             </div>
 
@@ -363,9 +365,9 @@ export default function LandingPage() {
               </div>
               <div className="px-4 py-3">
                 <h3 className="text-sm font-semibold text-text-primary">
-                  Product Launch
+                  {t("Product Launch")}
                 </h3>
-                <p className="text-xs text-text-muted">Announcement</p>
+                <p className="text-xs text-text-muted">{t("Announcement")}</p>
               </div>
             </div>
 
@@ -385,9 +387,9 @@ export default function LandingPage() {
               </div>
               <div className="px-4 py-3">
                 <h3 className="text-sm font-semibold text-text-primary">
-                  Monthly Newsletter
+                  {t("Monthly Newsletter")}
                 </h3>
-                <p className="text-xs text-text-muted">Newsletter</p>
+                <p className="text-xs text-text-muted">{t("Newsletter")}</p>
               </div>
             </div>
           </div>
@@ -398,12 +400,12 @@ export default function LandingPage() {
       <section className="border-t border-border-muted bg-surface">
         <div className="mx-auto w-full max-w-[1120px] px-6 py-24 lg:px-0">
           <div className="text-center">
-            <span className="text-xs font-semibold uppercase tracking-wider text-accent">Roadmap</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t("Roadmap")}</span>
             <h2 className="mt-2 font-display text-[2rem] text-text-primary">
-              What&apos;s coming next
+              {t("What's coming next")}
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-text-secondary">
-              MailCraft is open source. Here&apos;s what&apos;s planned next.
+              {t("MailCraft is open source. Here's what's planned next.")}
             </p>
           </div>
 
@@ -412,16 +414,16 @@ export default function LandingPage() {
             <div className="flex flex-col gap-3 bg-surface p-6">
               <div className="flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success text-[10px] font-bold text-white">&#10003;</span>
-                <span className="text-xs font-semibold uppercase tracking-wider text-success">Live now</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-success">{t("Live now")}</span>
               </div>
-              <h3 className="text-base font-semibold text-text-primary">Visual Editor</h3>
+              <h3 className="text-base font-semibold text-text-primary">{t("Visual Editor")}</h3>
               <ul className="flex flex-col gap-1.5 text-[13px] text-text-secondary">
-                <li>30 block types</li>
-                <li>Drag &amp; drop everywhere</li>
-                <li>Brand Kit with presets</li>
-                <li>27-template gallery</li>
-                <li>HTML &amp; text export</li>
-                <li>Test email sending</li>
+                <li>{t("30 block types")}</li>
+                <li>{t("Drag & drop everywhere")}</li>
+                <li>{t("Brand Kit with presets")}</li>
+                <li>{t("27-template gallery")}</li>
+                <li>{t("HTML & text export")}</li>
+                <li>{t("Test email sending")}</li>
               </ul>
             </div>
 
@@ -429,16 +431,16 @@ export default function LandingPage() {
             <div className="flex flex-col gap-3 bg-surface p-6">
               <div className="flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">2</span>
-                <span className="text-xs font-semibold uppercase tracking-wider text-accent">Q2 2026</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t("Q2 2026")}</span>
               </div>
-              <h3 className="text-base font-semibold text-text-primary">Polish &amp; Integrate</h3>
+              <h3 className="text-base font-semibold text-text-primary">{t("Polish & Integrate")}</h3>
               <ul className="flex flex-col gap-1.5 text-[13px] text-text-secondary">
-                <li>Image uploads (not just URLs)</li>
-                <li>API keys for developers</li>
-                <li>Template versioning</li>
-                <li>More gallery templates</li>
-                <li>Custom fonts upload</li>
-                <li>Responsive preview (mobile)</li>
+                <li>{t("Image uploads (not just URLs)")}</li>
+                <li>{t("API keys for developers")}</li>
+                <li>{t("Template versioning")}</li>
+                <li>{t("More gallery templates")}</li>
+                <li>{t("Custom fonts upload")}</li>
+                <li>{t("Responsive preview (mobile)")}</li>
               </ul>
             </div>
 
@@ -446,15 +448,15 @@ export default function LandingPage() {
             <div className="flex flex-col gap-3 bg-surface p-6">
               <div className="flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-border text-[10px] font-bold text-text-muted">3</span>
-                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Q3 2026</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">{t("Q3 2026")}</span>
               </div>
-              <h3 className="text-base font-semibold text-text-primary">Teams &amp; Collaboration</h3>
+              <h3 className="text-base font-semibold text-text-primary">{t("Teams & Collaboration")}</h3>
               <ul className="flex flex-col gap-1.5 text-[13px] text-text-secondary">
-                <li>Shared folders</li>
-                <li>Team roles &amp; permissions</li>
-                <li>Comments on templates</li>
-                <li>Activity log</li>
-                <li>ESP integrations (Mailchimp, SendGrid)</li>
+                <li>{t("Shared folders")}</li>
+                <li>{t("Team roles & permissions")}</li>
+                <li>{t("Comments on templates")}</li>
+                <li>{t("Activity log")}</li>
+                <li>{t("ESP integrations (Mailchimp, SendGrid)")}</li>
               </ul>
             </div>
 
@@ -462,15 +464,15 @@ export default function LandingPage() {
             <div className="flex flex-col gap-3 bg-surface p-6">
               <div className="flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-border text-[10px] font-bold text-text-muted">4</span>
-                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Q4 2026</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">{t("Q4 2026")}</span>
               </div>
-              <h3 className="text-base font-semibold text-text-primary">Scale &amp; Automate</h3>
+              <h3 className="text-base font-semibold text-text-primary">{t("Scale & Automate")}</h3>
               <ul className="flex flex-col gap-1.5 text-[13px] text-text-secondary">
-                <li>AI template generation</li>
-                <li>Dynamic content (merge tags)</li>
-                <li>A/B testing previews</li>
-                <li>Webhooks &amp; automation</li>
-                <li>White-label option</li>
+                <li>{t("AI template generation")}</li>
+                <li>{t("Dynamic content (merge tags)")}</li>
+                <li>{t("A/B testing previews")}</li>
+                <li>{t("Webhooks & automation")}</li>
+                <li>{t("White-label option")}</li>
               </ul>
             </div>
           </div>
@@ -481,16 +483,16 @@ export default function LandingPage() {
       <section className="border-t border-border-muted">
         <div className="mx-auto flex w-full max-w-[1120px] flex-col items-center px-6 py-24 text-center lg:px-0 lg:py-32">
           <h2 className="font-display text-[2rem] text-text-primary sm:text-[2.5rem]">
-            Ready to build?
+            {t("Ready to build?")}
           </h2>
           <p className="mt-3 max-w-md text-text-secondary">
-            Create your first email template in under five minutes. Free for up to 6 templates.
+            {t("Create your first email template in under five minutes. Free for up to 6 templates.")}
           </p>
           <Link
             href="/login"
             className="mt-8 rounded-full bg-accent px-8 py-3.5 text-sm font-semibold text-text-inverse transition-colors hover:bg-accent-hover"
           >
-            Get started free
+            {t("Get started free")}
           </Link>
         </div>
       </section>
@@ -514,10 +516,10 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center gap-4 text-sm text-text-muted">
               <a href="https://github.com/dcarrero/mailcraft" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-text-secondary">GitHub</a>
-              <Link href="/privacy" className="transition-colors hover:text-text-secondary">Privacy</Link>
-              <Link href="/terms" className="transition-colors hover:text-text-secondary">Terms</Link>
-              <Link href="/cookies" className="transition-colors hover:text-text-secondary">Cookies</Link>
-              <Link href="/legal" className="transition-colors hover:text-text-secondary">Legal</Link>
+              <Link href="/privacy" className="transition-colors hover:text-text-secondary">{t("Privacy")}</Link>
+              <Link href="/terms" className="transition-colors hover:text-text-secondary">{t("Terms")}</Link>
+              <Link href="/cookies" className="transition-colors hover:text-text-secondary">{t("Cookies")}</Link>
+              <Link href="/legal" className="transition-colors hover:text-text-secondary">{t("Legal")}</Link>
             </div>
           </div>
           <SiteCredits className="items-center text-center sm:items-start sm:text-left" />

@@ -1,6 +1,7 @@
 import type { Plan } from "@/generated/prisma";
 import { prisma } from "@/lib/db";
 import type { Tx } from "@/lib/db/lock";
+import { makeT, type T } from "@/lib/i18n/translate";
 
 /** Plan limits, enforced on the server. `null` means unlimited. */
 export const PLAN_LIMITS: Record<Plan, { templates: number | null }> = {
@@ -10,13 +11,15 @@ export const PLAN_LIMITS: Record<Plan, { templates: number | null }> = {
 };
 
 /**
- * Returns an error message if the user cannot create another template.
+ * Returns an error message if the user cannot create another template,
+ * in the language of `t` (pass `await getT()`; English by default).
  * Call it inside `withLocks([quotaLockKey(userId)], tx => ...)` together
  * with the insert, so concurrent requests cannot exceed the limit.
  */
 export async function checkTemplateQuota(
   userId: string,
-  db: Tx | typeof prisma = prisma
+  db: Tx | typeof prisma = prisma,
+  t: T = makeT(null)
 ): Promise<string | null> {
   const user = await db.user.findUnique({
     where: { id: userId },
@@ -29,7 +32,7 @@ export async function checkTemplateQuota(
     where: { userId, deletedAt: null },
   });
   return count >= limit
-    ? `Your plan allows up to ${limit} templates. Delete one to create another.`
+    ? t("Your plan allows up to {limit} templates. Delete one to create another.", { limit })
     : null;
 }
 

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CATEGORY_COLORS } from "@/lib/templates/types";
+import { CATEGORY_COLORS, categoryLabel } from "@/lib/templates/types";
+import { useT } from "@/lib/i18n/client";
 
 interface TemplateCardProps {
   name: string;
@@ -17,6 +18,7 @@ export function TemplateCard({
   description,
   category,
 }: TemplateCardProps) {
+  const t = useT();
   const colors = CATEGORY_COLORS[category] ?? CATEGORY_COLORS.minimal;
   const [loaded, setLoaded] = useState(false);
 
@@ -88,7 +90,7 @@ export function TemplateCard({
             className="w-fit rounded-full px-2 py-0.5 text-[11px] font-medium capitalize"
             style={{ backgroundColor: colors.bg, color: colors.text }}
           >
-            {category}
+            {t(categoryLabel(category))}
           </span>
           <h3 className="text-[15px] font-semibold text-text-primary">
             {name}
@@ -100,7 +102,7 @@ export function TemplateCard({
 
         {/* Button */}
         <div className="mt-auto flex items-center justify-center rounded-[var(--radius-sm)] border border-border py-2 text-[13px] font-medium text-text-secondary transition-colors duration-100 group-hover:border-accent group-hover:text-accent">
-          Use this template
+          {t("Use this template")}
         </div>
       </div>
     </Link>

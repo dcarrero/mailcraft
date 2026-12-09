@@ -2,8 +2,10 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { CATEGORIES } from "@/lib/templates/types";
+import { useT } from "@/lib/i18n/client";
 
 export function CategoryFilter() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const active = searchParams.get("category") ?? "all";
@@ -19,7 +21,7 @@ export function CategoryFilter() {
   }
 
   return (
-    <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
+    <div role="group" aria-label={t("Filter by category")} className="flex flex-wrap gap-2">
       {CATEGORIES.map((cat) => (
         <button
           key={cat.value}
@@ -32,7 +34,7 @@ export function CategoryFilter() {
               : "border border-border text-text-secondary hover:bg-border-muted hover:text-text-primary"
           }`}
         >
-          {cat.label}
+          {t(cat.label)}
         </button>
       ))}
     </div>

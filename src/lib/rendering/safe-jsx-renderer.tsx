@@ -18,6 +18,7 @@ import type * as t from "@babel/types";
 import { render } from "@react-email/render";
 import { createRequire } from "node:module";
 import { isTimeoutError, runWithTimeLimit } from "./time-limit";
+import { makeT, msg, type T as Translate, type TranslateVars } from "@/lib/i18n/translate";
 
 // Loaded at runtime: Next.js forbids importing react-dom/server from app
 // code, but we need its synchronous renderer for the time-limited pre-render.
@@ -33,10 +34,17 @@ import {
   Img, Link, Markdown, Preview, Row, Section, Text, dracula,
 } from "@react-email/components";
 
+/**
+ * `message` is English (for logs and tests). The renderer runs outside any
+ * request, so it is translated where it reaches the user:
+ * `err.translated(await getT())`. Keys are marked with msg().
+ */
 export class TemplateRenderError extends Error {
-  constructor(message: string) {
-    super(message);
+  translated: (t: Translate) => string;
+  constructor(key: string, vars?: TranslateVars) {
+    super(makeT(null)(key, vars));
     this.name = "TemplateRenderError";
+    this.translated = (t) => t(key, vars);
   }
 }
 
@@ -109,25 +117,26 @@ export async function renderJsxSource(source: string): Promise<string> {
 /** Parse + interpret JSX source into a React element without executing it. */
 export function jsxSourceToElement(source: string): React.ReactElement {
   if (typeof source !== "string" || source.length === 0) {
-    throw new TemplateRenderError("No template source provided");
+    throw new TemplateRenderError(msg("No template source provided"));
   }
   if (source.length > MAX_SOURCE_SIZE) {
-    throw new TemplateRenderError("Template source is too large");
+    throw new TemplateRenderError(msg("Template source is too large"));
   }
 
   let ast: t.File;
   try {
     ast = parse(source, { sourceType: "module", plugins: ["jsx"] });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "parse error";
-    throw new TemplateRenderError(`Invalid template syntax: ${msg}`);
+    // The parser's own detail stays in English
+    const details = err instanceof Error ? err.message : "parse error";
+    throw new TemplateRenderError(msg("Invalid template syntax: {details}"), { details });
   }
 
   const root = findRootJsx(ast.program);
   const ctx: Ctx = { elements: 0 };
   const node = interpretElement(root, ctx, 0);
   if (!React.isValidElement(node)) {
-    throw new TemplateRenderError("Template did not produce an element");
+    throw new TemplateRenderError(msg("Template did not produce an element"));
   }
   return node;
 }
@@ -144,19 +153,20 @@ function assertRenderable(element: React.ReactElement): void {
     markup = runWithTimeLimit(() => renderToStaticMarkup(element), RENDER_TIME_LIMIT_MS);
   } catch (err) {
     if (isTimeoutError(err)) {
-      throw new TemplateLimitError("Template is too complex to render", true);
+      throw new TemplateLimitError(msg("Template is too complex to render"), true);
     }
-    throw new TemplateRenderError("Template could not be rendered");
+    throw new TemplateRenderError(msg("Template could not be rendered"));
   }
   if (markup.length > MAX_HTML_SIZE) {
-    throw new TemplateLimitError("Rendered email is too large (max 2 MB)");
+    throw new TemplateLimitError(msg("Rendered email is too large (max 2 MB)"));
   }
 }
 
 // ─── Root discovery ────────────────────────────────
 
-const UNSUPPORTED =
-  "Only static templates are supported (no logic, variables or function calls)";
+const UNSUPPORTED = msg(
+  "Only static templates are supported (no logic, variables or function calls)"
+);
 
 function findRootJsx(program: t.Program): t.JSXElement | t.JSXFragment {
   let root: t.JSXElement | t.JSXFragment | null = null;
@@ -183,7 +193,7 @@ function findRootJsx(program: t.Program): t.JSXElement | t.JSXFragment {
     root = candidate;
   }
 
-  if (!root) throw new TemplateRenderError("Template has no JSX to render");
+  if (!root) throw new TemplateRenderError(msg("Template has no JSX to render"));
   return root;
 }
 
@@ -205,8 +215,8 @@ function interpretElement(
   ctx: Ctx,
   depth: number
 ): React.ReactNode {
-  if (depth > MAX_DEPTH) throw new TemplateRenderError("Template is nested too deeply");
-  if (++ctx.elements > MAX_ELEMENTS) throw new TemplateRenderError("Template has too many elements");
+  if (depth > MAX_DEPTH) throw new TemplateRenderError(msg("Template is nested too deeply"));
+  if (++ctx.elements > MAX_ELEMENTS) throw new TemplateRenderError(msg("Template has too many elements"));
 
   const children = interpretChildren(node.children, ctx, depth);
 
@@ -216,7 +226,7 @@ function interpretElement(
 
   const nameNode = node.openingElement.name;
   if (nameNode.type !== "JSXIdentifier") {
-    throw new TemplateRenderError("Unsupported element name");
+    throw new TemplateRenderError(msg("Unsupported element name"));
   }
   const name = nameNode.name;
   let type: React.ElementType | string;
@@ -225,17 +235,17 @@ function interpretElement(
   } else if (HTML_ELEMENTS.has(name)) {
     type = name;
   } else {
-    throw new TemplateRenderError(`Element <${name}> is not allowed`);
+    throw new TemplateRenderError(msg("Element <{name}> is not allowed"), { name });
   }
 
   const props: Record<string, unknown> = {};
   for (const attr of node.openingElement.attributes) {
     if (attr.type !== "JSXAttribute" || attr.name.type !== "JSXIdentifier") {
-      throw new TemplateRenderError("Spread and namespaced attributes are not allowed");
+      throw new TemplateRenderError(msg("Spread and namespaced attributes are not allowed"));
     }
     const propName = attr.name.name;
     if (!PROP_NAME.test(propName) || /^on/i.test(propName) || propName === "ref" || propName === "key") {
-      throw new TemplateRenderError(`Attribute "${propName}" is not allowed`);
+      throw new TemplateRenderError(msg("Attribute \"{name}\" is not allowed"), { name: propName });
     }
 
     let value: Literal = true;
@@ -245,7 +255,7 @@ function interpretElement(
         if (attr.value.expression.type === "JSXEmptyExpression") continue;
         value = interpretLiteral(attr.value.expression, 0);
       } else {
-        throw new TemplateRenderError(`Unsupported value for "${propName}"`);
+        throw new TemplateRenderError(msg("Unsupported value for \"{name}\""), { name: propName });
       }
     }
 
@@ -258,17 +268,17 @@ function interpretElement(
         Object.keys(value).length !== 1 ||
         typeof value.__html !== "string"
       ) {
-        throw new TemplateRenderError("Invalid raw HTML block");
+        throw new TemplateRenderError(msg("Invalid raw HTML block"));
       }
       props.dangerouslySetInnerHTML = { __html: value.__html };
       continue;
     }
 
     if (propName === "as" && (typeof value !== "string" || !HEADING_TAGS.has(value))) {
-      throw new TemplateRenderError(`Attribute "as" must be a heading tag`);
+      throw new TemplateRenderError(msg("Attribute \"as\" must be a heading tag"));
     }
     if (name === "Font" && typeof value === "string" && !SAFE_FONT_VALUE.test(value)) {
-      throw new TemplateRenderError("Invalid font value");
+      throw new TemplateRenderError(msg("Invalid font value"));
     }
     if (URL_PROPS.has(propName) && typeof value === "string" && isDangerousUrl(value)) {
       value = "#";
@@ -277,7 +287,7 @@ function interpretElement(
   }
 
   if (props.dangerouslySetInnerHTML && children.length > 0) {
-    throw new TemplateRenderError("Raw HTML blocks cannot have children");
+    throw new TemplateRenderError(msg("Raw HTML blocks cannot have children"));
   }
 
   return React.createElement(type, props, ...children);
@@ -305,7 +315,7 @@ function interpretChildren(
         const v = interpretLiteral(child.expression, 0);
         if (typeof v === "string" || typeof v === "number") out.push(v);
         else if (v !== null && typeof v !== "boolean") {
-          throw new TemplateRenderError("Objects are not valid as children");
+          throw new TemplateRenderError(msg("Objects are not valid as children"));
         }
         break;
       }
@@ -317,7 +327,7 @@ function interpretChildren(
 }
 
 function interpretLiteral(node: t.Node, depth: number): Literal {
-  if (depth > 8) throw new TemplateRenderError("Value is nested too deeply");
+  if (depth > 8) throw new TemplateRenderError(msg("Value is nested too deeply"));
 
   switch (node.type) {
     case "StringLiteral":
@@ -345,7 +355,7 @@ function interpretLiteral(node: t.Node, depth: number): Literal {
         else if (prop.key.type === "StringLiteral") key = prop.key.value;
         else throw new TemplateRenderError(UNSUPPORTED);
         if (key === "__proto__" || key === "constructor" || key === "prototype") {
-          throw new TemplateRenderError(`Property "${key}" is not allowed`);
+          throw new TemplateRenderError(msg("Property \"{name}\" is not allowed"), { name: key });
         }
         obj[key] = interpretLiteral(prop.value, depth + 1);
       }

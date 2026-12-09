@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LocalDateTime } from "@/components/ui/local-date-time";
 import { useRouter } from "next/navigation";
 import { deleteTemplate } from "@/lib/templates/save-action";
+import { useT } from "@/lib/i18n/client";
 
 interface TemplateCardProps {
   id: string;
@@ -19,6 +20,7 @@ export function TemplateCard({ id, name, category, description, updatedAt }: Tem
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const t = useT();
 
   async function handleDelete(e: React.MouseEvent) {
     e.preventDefault();
@@ -34,11 +36,13 @@ export function TemplateCard({ id, name, category, description, updatedAt }: Tem
       if (result.error) setError(result.error);
       else router.refresh();
     } catch {
-      setError("Could not delete. Your session may have expired: reload the page.");
+      setError(t("Could not delete. Your session may have expired: reload the page."));
     }
     setDeleting(false);
     setConfirming(false);
   }
+
+  const [updatedBefore, updatedAfter = ""] = t("Updated {date}").split("{date}");
 
   return (
     <div className="group relative flex flex-col gap-3 rounded-[var(--radius-md)] border border-border bg-surface p-4 transition-shadow duration-200 hover:shadow-md">
@@ -57,8 +61,8 @@ export function TemplateCard({ id, name, category, description, updatedAt }: Tem
           <Link
             href={`/templates/${id}/edit`}
             className="flex h-7 w-7 items-center justify-center rounded text-text-muted opacity-0 transition-all hover:bg-border-muted hover:text-text-primary focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100"
-            title="Edit"
-            aria-label={`Edit ${name}`}
+            title={t("Edit")}
+            aria-label={t("Edit {name}", { name })}
           >
             <svg aria-hidden="true" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
@@ -69,18 +73,18 @@ export function TemplateCard({ id, name, category, description, updatedAt }: Tem
             onClick={handleDelete}
             onBlur={() => setConfirming(false)}
             disabled={deleting}
-            aria-label={confirming ? `Confirm: delete ${name}` : `Delete ${name}`}
+            aria-label={confirming ? t("Confirm: delete {name}", { name }) : t("Delete {name}", { name })}
             className={`flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-text-muted opacity-0 transition-all focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 ${
               confirming
                 ? "!opacity-100 bg-error-light text-error text-[11px] font-medium"
                 : "hover:bg-border-muted hover:text-error"
             }`}
-            title="Delete"
+            title={t("Delete")}
           >
             {deleting ? (
               "..."
             ) : confirming ? (
-              "Delete?"
+              t("Delete?")
             ) : (
               <svg aria-hidden="true" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="3 6 5 6 21 6" />
@@ -100,7 +104,7 @@ export function TemplateCard({ id, name, category, description, updatedAt }: Tem
       )}
 
       <p className="relative z-10 mt-auto text-xs text-text-muted">
-        Updated <LocalDateTime value={updatedAt} />
+        {updatedBefore}<LocalDateTime value={updatedAt} />{updatedAfter}
       </p>
     </div>
   );

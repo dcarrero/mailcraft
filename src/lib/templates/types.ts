@@ -11,15 +11,22 @@ export interface GalleryTemplate {
   component: React.ComponentType;
 }
 
+import { msg } from "@/lib/i18n/translate";
+
 export const CATEGORIES = [
-  { value: "all", label: "All" },
-  { value: "welcome", label: "Welcome" },
-  { value: "newsletter", label: "Newsletter" },
-  { value: "transactional", label: "Transactional" },
-  { value: "marketing", label: "Marketing" },
-  { value: "notification", label: "Notification" },
-  { value: "minimal", label: "Minimal" },
+  { value: "all", label: msg("All") },
+  { value: "welcome", label: msg("Welcome") },
+  { value: "newsletter", label: msg("Newsletter") },
+  { value: "transactional", label: msg("Transactional") },
+  { value: "marketing", label: msg("Marketing") },
+  { value: "notification", label: msg("Notification") },
+  { value: "minimal", label: msg("Minimal") },
 ] as const;
+
+/** English label of a category value (translate it with t()) */
+export function categoryLabel(value: string): string {
+  return CATEGORIES.find((c) => c.value === value)?.label ?? value;
+}
 
 export const CATEGORY_COLORS: Record<string, { bg: string; text: string; gradient: string }> = {
   welcome: { bg: "#FEF2EE", text: "#B8401F", gradient: "#FEF2EE" },

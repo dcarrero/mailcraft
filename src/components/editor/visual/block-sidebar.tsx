@@ -2,12 +2,14 @@
 
 import { BLOCK_DEFINITIONS, BLOCK_CATEGORIES, BlockType } from "./types";
 import { useDraggable } from "@dnd-kit/core";
+import { useT } from "@/lib/i18n/client";
 
 interface BlockSidebarProps {
   onAddBlock: (type: BlockType) => void;
 }
 
 export function BlockSidebar({ onAddBlock }: BlockSidebarProps) {
+  const t = useT();
   return (
     <div className="flex h-full w-[200px] shrink-0 flex-col border-r border-border bg-surface overflow-y-auto">
       {BLOCK_CATEGORIES.map((cat) => {
@@ -17,7 +19,7 @@ export function BlockSidebar({ onAddBlock }: BlockSidebarProps) {
           <div key={cat.key}>
             <div className="px-4 pb-1 pt-3">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
-                {cat.label}
+                {t(cat.label)}
               </span>
             </div>
             <div className="flex flex-col gap-0.5 px-2 pb-1">
@@ -25,7 +27,7 @@ export function BlockSidebar({ onAddBlock }: BlockSidebarProps) {
                 <DraggableBlock
                   key={def.type}
                   type={def.type}
-                  label={def.label}
+                  label={t(def.label)}
                   icon={def.icon}
                   onAdd={() => onAddBlock(def.type)}
                 />

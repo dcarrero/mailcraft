@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Geist_Mono, Instrument_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { getSiteUrl, REPO_URL } from "@/lib/site";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { messagesFor } from "@/lib/i18n/messages";
+import { I18nProvider } from "@/lib/i18n/client";
 
 // Fonts are downloaded at build time and served from this site:
 // no request to Google from the visitor's browser.
@@ -65,13 +68,15 @@ const GA_ID = /^G-[A-Z0-9]{4,20}$/.test(process.env.NEXT_PUBLIC_GA_ID ?? "")
   ? process.env.NEXT_PUBLIC_GA_ID
   : null;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const t = await getT();
   return (
-    <html lang="en" className={`h-full ${geistMono.variable} ${instrumentSans.variable} ${instrumentSerif.variable}`}>
+    <html lang={locale} className={`h-full ${geistMono.variable} ${instrumentSans.variable} ${instrumentSerif.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -133,9 +138,11 @@ export default function RootLayout({
           href="#main"
           className="sr-only z-[100] rounded-[var(--radius-sm)] bg-accent px-4 py-2 text-sm font-semibold text-text-inverse focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
         >
-          Skip to content
+          {t("Skip to content")}
         </a>
-        {children}
+        <I18nProvider locale={locale} messages={messagesFor(locale)}>
+          {children}
+        </I18nProvider>
       </body>
     </html>
   );

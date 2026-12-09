@@ -7,6 +7,8 @@
  * texts reviewed for your jurisdiction before using them in production.
  */
 
+import { msg, type T } from "@/lib/i18n/translate";
+
 export interface LegalInfo {
   operatorName: string;
   address: string;
@@ -22,10 +24,10 @@ export interface LegalInfo {
 }
 
 const PLACEHOLDER = {
-  operatorName: "[Operator name]",
-  address: "[Registered address]",
-  contactEmail: "[contact email]",
-  jurisdiction: "[country or courts of jurisdiction]",
+  operatorName: msg("[Operator name]"),
+  address: msg("[Registered address]"),
+  contactEmail: msg("[contact email]"),
+  jurisdiction: msg("[country or courts of jurisdiction]"),
 };
 
 function env(name: string): string | null {
@@ -38,21 +40,21 @@ export function getLegalInfo(): LegalInfo {
   const contactEmail = env("LEGAL_CONTACT_EMAIL");
 
   const processors: LegalInfo["processors"] = [
-    { name: "Hosting and database provider", purpose: "running the application and storing account data and templates" },
+    { name: msg("Hosting and database provider"), purpose: msg("running the application and storing account data and templates") },
   ];
   if (process.env.SMTP_HOST) {
-    processors.push({ name: "Email delivery provider (SMTP)", purpose: "sending sign-in links and test emails" });
+    processors.push({ name: msg("Email delivery provider (SMTP)"), purpose: msg("sending sign-in links and test emails") });
   } else if (process.env.AUTH_RESEND_KEY) {
-    processors.push({ name: "Resend", purpose: "sending sign-in links and test emails" });
+    processors.push({ name: "Resend", purpose: msg("sending sign-in links and test emails") });
   }
   if (process.env.AUTH_GOOGLE_ID) {
-    processors.push({ name: "Google", purpose: "optional sign-in with a Google account" });
+    processors.push({ name: "Google", purpose: msg("optional sign-in with a Google account") });
   }
   if (process.env.AUTH_GITHUB_ID) {
-    processors.push({ name: "GitHub", purpose: "optional sign-in with a GitHub account" });
+    processors.push({ name: "GitHub", purpose: msg("optional sign-in with a GitHub account") });
   }
   if (process.env.NEXT_PUBLIC_GA_ID) {
-    processors.push({ name: "Google Analytics", purpose: "aggregated, cookieless usage statistics" });
+    processors.push({ name: "Google Analytics", purpose: msg("aggregated, cookieless usage statistics") });
   }
 
   return {
@@ -62,8 +64,25 @@ export function getLegalInfo(): LegalInfo {
     registry: env("LEGAL_OPERATOR_REGISTRY"),
     contactEmail: contactEmail ?? PLACEHOLDER.contactEmail,
     jurisdiction: env("LEGAL_JURISDICTION") ?? PLACEHOLDER.jurisdiction,
-    lastUpdated: env("LEGAL_LAST_UPDATED") ?? "December 2026",
+    lastUpdated: env("LEGAL_LAST_UPDATED") ?? msg("December 2026"),
     configured: Boolean(operatorName && contactEmail),
     processors,
+  };
+}
+
+/**
+ * The same details in the visitor's language: translates the placeholders,
+ * the default date and the provider descriptions. Values set by the operator
+ * have no translation and stay as they are.
+ */
+export function localizeLegalInfo(legal: LegalInfo, t: T): LegalInfo {
+  return {
+    ...legal,
+    operatorName: t(legal.operatorName),
+    address: t(legal.address),
+    contactEmail: t(legal.contactEmail),
+    jurisdiction: t(legal.jurisdiction),
+    lastUpdated: t(legal.lastUpdated),
+    processors: legal.processors.map((p) => ({ name: t(p.name), purpose: t(p.purpose) })),
   };
 }

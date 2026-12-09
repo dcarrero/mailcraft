@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { withLocks } from "@/lib/db/lock";
 import { quotaLockKey } from "@/lib/plans";
 import { brandKitSchema, brandKitUpdateSchema, firstError, idSchema } from "@/lib/validation";
+import { getT } from "@/lib/i18n/server";
 
 export interface BrandKitData {
   id: string;
@@ -46,10 +47,11 @@ export async function createBrandKit(data: {
   footerHtml?: string;
 }): Promise<{ error?: string; id?: string }> {
   const session = await auth();
-  if (!session?.user?.id) return { error: "You must be signed in" };
+  const t = await getT();
+  if (!session?.user?.id) return { error: t("You must be signed in") };
 
   const parsed = brandKitSchema.safeParse(data);
-  if (!parsed.success) return { error: firstError(parsed.error) };
+  if (!parsed.success) return { error: firstError(parsed.error, t) };
   data = parsed.data;
 
   const userId = session.user.id;
@@ -57,7 +59,7 @@ export async function createBrandKit(data: {
     const kitCount = await tx.brandKit.count({
       where: { userId, deletedAt: null },
     });
-    if (kitCount >= 50) return { error: "You can have up to 50 brand kits" };
+    if (kitCount >= 50) return { error: t("You can have up to {max} brand kits", { max: 50 }) };
 
     const kit = await tx.brandKit.create({
       data: {
@@ -87,18 +89,19 @@ export async function updateBrandKit(
   }
 ): Promise<{ error?: string }> {
   const session = await auth();
-  if (!session?.user?.id) return { error: "You must be signed in" };
+  const t = await getT();
+  if (!session?.user?.id) return { error: t("You must be signed in") };
 
-  if (!idSchema.safeParse(id).success) return { error: "Not found" };
+  if (!idSchema.safeParse(id).success) return { error: t("Not found") };
   const parsed = brandKitUpdateSchema.safeParse(data);
-  if (!parsed.success) return { error: firstError(parsed.error) };
+  if (!parsed.success) return { error: firstError(parsed.error, t) };
   data = parsed.data;
 
   const kit = await prisma.brandKit.findFirst({
     where: { id, userId: session.user.id, deletedAt: null },
     select: { id: true },
   });
-  if (!kit) return { error: "Not found" };
+  if (!kit) return { error: t("Not found") };
 
   await prisma.brandKit.update({
     where: { id },
@@ -118,14 +121,15 @@ export async function updateBrandKit(
 
 export async function deleteBrandKit(id: string): Promise<{ error?: string }> {
   const session = await auth();
-  if (!session?.user?.id) return { error: "You must be signed in" };
+  const t = await getT();
+  if (!session?.user?.id) return { error: t("You must be signed in") };
 
-  if (!idSchema.safeParse(id).success) return { error: "Not found" };
+  if (!idSchema.safeParse(id).success) return { error: t("Not found") };
   const kit = await prisma.brandKit.findFirst({
     where: { id, userId: session.user.id, deletedAt: null },
     select: { id: true },
   });
-  if (!kit) return { error: "Not found" };
+  if (!kit) return { error: t("Not found") };
 
   await prisma.brandKit.update({
     where: { id },
@@ -146,23 +150,24 @@ export async function assignBrandKit(
   brandKitId: string | null
 ): Promise<{ error?: string }> {
   const session = await auth();
-  if (!session?.user?.id) return { error: "You must be signed in" };
+  const t = await getT();
+  if (!session?.user?.id) return { error: t("You must be signed in") };
 
-  if (!idSchema.safeParse(templateId).success) return { error: "Not found" };
+  if (!idSchema.safeParse(templateId).success) return { error: t("Not found") };
   const template = await prisma.template.findFirst({
     where: { id: templateId, userId: session.user.id, deletedAt: null },
     select: { id: true },
   });
-  if (!template) return { error: "Not found" };
+  if (!template) return { error: t("Not found") };
 
   // The brand kit must belong to the same user
   if (brandKitId !== null) {
-    if (!idSchema.safeParse(brandKitId).success) return { error: "Not found" };
+    if (!idSchema.safeParse(brandKitId).success) return { error: t("Not found") };
     const kit = await prisma.brandKit.findFirst({
       where: { id: brandKitId, userId: session.user.id, deletedAt: null },
       select: { id: true },
     });
-    if (!kit) return { error: "Not found" };
+    if (!kit) return { error: t("Not found") };
   }
 
   await prisma.template.update({

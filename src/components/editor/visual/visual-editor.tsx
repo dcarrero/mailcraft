@@ -20,7 +20,9 @@ import { BlockSidebar } from "./block-sidebar";
 import { EditorCanvas } from "./editor-canvas";
 import { PropertiesPanel } from "./properties-panel";
 import { useEditorState } from "./use-editor-state";
-import { EmailDocument, EmailBlock, BlockType, BLOCK_DEFINITIONS } from "./types";
+import { EmailDocument, EmailBlock, BlockType, BLOCK_DEFINITIONS, blockTypeName } from "./types";
+import { useT } from "@/lib/i18n/client";
+import { msg } from "@/lib/i18n/translate";
 
 // Custom collision: only detect when pointer is actually inside a droppable
 const pointerInsideOnly: CollisionDetection = (args) => {
@@ -60,6 +62,7 @@ export function VisualEditor({
   brandKit,
   active = true,
 }: VisualEditorProps) {
+  const t = useT();
   const [showProps, setShowProps] = useState(true);
   const [panelWidth, setPanelWidth] = useState(240);
   const isResizing = useRef(false);
@@ -216,10 +219,10 @@ export function VisualEditor({
         const block = blocks.flatMap((b) =>
           b.type === "columns" ? b.columns.flatMap((c) => c.blocks) : []
         ).find((b) => b.id === event.active.id);
-        setDragInfo({ type: block?.type ?? "block", label: block?.type ?? "Block" });
+        setDragInfo({ type: block?.type ?? "block", label: block ? blockTypeName(block.type) : msg("Block") });
       } else {
         const block = blocks.find((b) => b.id === event.active.id);
-        setDragInfo({ type: block?.type ?? "block", label: block?.type ?? "Block" });
+        setDragInfo({ type: block?.type ?? "block", label: block ? blockTypeName(block.type) : msg("Block") });
       }
     },
     [blocks]
@@ -360,8 +363,8 @@ export function VisualEditor({
           <button
             onClick={() => setShowProps(true)}
             className="flex h-full w-8 shrink-0 items-center justify-center border-l border-border bg-surface text-text-muted hover:bg-border-muted hover:text-text-primary"
-            title="Show properties"
-            aria-label="Show properties"
+            title={t("Show properties")}
+            aria-label={t("Show properties")}
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M15 18l-6-6 6-6" />
@@ -405,7 +408,7 @@ export function VisualEditor({
                 <rect x="3" y="3" width="18" height="18" rx="2" />
               </svg>
             </div>
-            <span className="text-xs font-semibold text-text-primary capitalize">{dragInfo.label}</span>
+            <span className="text-xs font-semibold text-text-primary capitalize">{t(dragInfo.label)}</span>
           </div>
         )}
       </DragOverlay>

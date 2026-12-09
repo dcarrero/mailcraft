@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateProfile } from "@/lib/settings/actions";
+import { useLocale, useT } from "@/lib/i18n/client";
 
 interface SettingsFormProps {
   user: {
@@ -19,6 +20,8 @@ const PLAN_STYLES: Record<string, { bg: string; text: string }> = {
 };
 
 export function SettingsForm({ user }: SettingsFormProps) {
+  const t = useT();
+  const locale = useLocale();
   const [name, setName] = useState(user.name ?? "");
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{
@@ -34,16 +37,16 @@ export function SettingsForm({ user }: SettingsFormProps) {
         if (result.error) {
           setFeedback({ type: "error", message: result.error });
         } else {
-          setFeedback({ type: "success", message: "Profile updated successfully." });
+          setFeedback({ type: "success", message: t("Profile updated successfully.") });
         }
       } catch {
-        setFeedback({ type: "error", message: "Could not save. Your session may have expired: reload the page." });
+        setFeedback({ type: "error", message: t("Could not save. Your session may have expired: reload the page.") });
       }
     });
   }
 
   const planStyle = PLAN_STYLES[user.plan] ?? PLAN_STYLES.FREE;
-  const memberSince = new Intl.DateTimeFormat("en", {
+  const memberSince = new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en", {
     month: "long",
     year: "numeric",
   }).format(new Date(user.createdAt));
@@ -53,10 +56,10 @@ export function SettingsForm({ user }: SettingsFormProps) {
       {/* Profile section */}
       <div className="rounded-[var(--radius-md)] border border-border bg-surface p-6">
         <h2 className="text-[15px] font-semibold text-text-primary">
-          Profile
+          {t("Profile")}
         </h2>
         <p className="mt-1 text-sm text-text-muted">
-          Your personal information.
+          {t("Your personal information.")}
         </p>
 
         <div className="mt-5 flex flex-col gap-4 max-w-md">
@@ -66,7 +69,7 @@ export function SettingsForm({ user }: SettingsFormProps) {
               htmlFor="name"
               className="text-sm font-medium text-text-secondary"
             >
-              Name
+              {t("Name")}
             </label>
             <input
               id="name"
@@ -74,7 +77,7 @@ export function SettingsForm({ user }: SettingsFormProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent"
-              placeholder="Your name"
+              placeholder={t("Your name")}
             />
           </div>
 
@@ -84,7 +87,7 @@ export function SettingsForm({ user }: SettingsFormProps) {
               htmlFor="email"
               className="text-sm font-medium text-text-secondary"
             >
-              Email
+              {t("Email")}
             </label>
             <input
               id="email"
@@ -102,7 +105,7 @@ export function SettingsForm({ user }: SettingsFormProps) {
               disabled={isPending}
               className="rounded-[var(--radius-sm)] bg-accent px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
             >
-              {isPending ? "Saving..." : "Save changes"}
+              {isPending ? t("Saving...") : t("Save changes")}
             </button>
 
             {feedback && (
@@ -124,16 +127,16 @@ export function SettingsForm({ user }: SettingsFormProps) {
       {/* Account section */}
       <div className="rounded-[var(--radius-md)] border border-border bg-surface p-6">
         <h2 className="text-[15px] font-semibold text-text-primary">
-          Account
+          {t("Account")}
         </h2>
         <p className="mt-1 text-sm text-text-muted">
-          Your subscription and account details.
+          {t("Your subscription and account details.")}
         </p>
 
         <div className="mt-5 flex flex-col gap-3 max-w-md">
           {/* Plan */}
           <div className="flex items-center justify-between rounded-[var(--radius-sm)] border border-border-muted px-4 py-3">
-            <span className="text-sm text-text-secondary">Plan</span>
+            <span className="text-sm text-text-secondary">{t("Plan")}</span>
             <span
               className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${planStyle.bg} ${planStyle.text}`}
             >
@@ -143,7 +146,7 @@ export function SettingsForm({ user }: SettingsFormProps) {
 
           {/* Member since */}
           <div className="flex items-center justify-between rounded-[var(--radius-sm)] border border-border-muted px-4 py-3">
-            <span className="text-sm text-text-secondary">Member since</span>
+            <span className="text-sm text-text-secondary">{t("Member since")}</span>
             <span className="text-sm text-text-primary">{memberSince}</span>
           </div>
         </div>

@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 export function PreviewPanel() {
+  const t = useT();
   const [mode, setMode] = useState<"desktop" | "mobile">("desktop");
 
   return (
-    <div role="group" aria-label="Preview width" className="flex gap-1">
+    <div role="group" aria-label={t("Preview width")} className="flex gap-1">
       <button
         type="button"
         aria-pressed={mode === "desktop"}
@@ -33,7 +35,7 @@ export function PreviewPanel() {
           <rect x="2" y="3" width="20" height="14" rx="2" />
           <path d="M8 21h8M12 17v4" />
         </svg>
-        Desktop
+        {t("Desktop")}
       </button>
       <button
         type="button"
@@ -61,7 +63,7 @@ export function PreviewPanel() {
           <rect x="5" y="2" width="14" height="20" rx="2" />
           <path d="M12 18h.01" />
         </svg>
-        Mobile
+        {t("Mobile")}
       </button>
     </div>
   );

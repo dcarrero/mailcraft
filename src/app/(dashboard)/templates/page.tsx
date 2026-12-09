@@ -5,13 +5,18 @@ import { redirect } from "next/navigation";
 import { NewTemplateButton } from "./new-template-button";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { TemplateCard } from "./template-card";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "My templates" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("My templates") };
+}
 
 export default async function TemplatesPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
+  const t = await getT();
   const [templates, user] = await Promise.all([
     prisma.template.findMany({
       where: { userId: session.user.id, deletedAt: null },
@@ -40,20 +45,20 @@ export default async function TemplatesPage() {
         <div className="flex items-end justify-between">
           <div>
             <h1 className="font-display text-[1.75rem] text-text-primary">
-              My Templates
+              {t("My Templates")}
             </h1>
             <p className="mt-1 text-sm text-text-secondary">
-              Your email templates. Create, edit, and export.
+              {t("Your email templates. Create, edit, and export.")}
               {limit && (
                 <span className="ml-2 text-text-muted">
-                  ({templates.length}/{limit} used)
+                  {t("({count}/{limit} used)", { count: templates.length, limit })}
                 </span>
               )}
             </p>
           </div>
           <NewTemplateButton
             disabled={limit !== null && templates.length >= limit}
-            disabledReason="Plan limit reached. Delete a template to create another."
+            disabledReason={t("Plan limit reached. Delete a template to create another.")}
           />
         </div>
 
@@ -71,26 +76,26 @@ export default async function TemplatesPage() {
               <path d="M3 7l9 5 9-5" />
             </svg>
             <p className="text-sm font-medium text-text-secondary">
-              No templates yet
+              {t("No templates yet")}
             </p>
             <p className="mt-1 text-sm text-text-muted">
-              Create one from scratch or clone from the{" "}
+              {t("Create one from scratch or use one from the")}{" "}
               <Link href="/gallery" className="text-accent hover:underline">
-                gallery
+                {t("gallery")}
               </Link>
               .
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {templates.map((t) => (
+            {templates.map((tpl) => (
               <TemplateCard
-                key={t.id}
-                id={t.id}
-                name={t.name}
-                category={t.category}
-                description={t.description}
-                updatedAt={t.updatedAt}
+                key={tpl.id}
+                id={tpl.id}
+                name={tpl.name}
+                category={tpl.category}
+                description={tpl.description}
+                updatedAt={tpl.updatedAt}
               />
             ))}
           </div>

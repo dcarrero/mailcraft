@@ -2,15 +2,20 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { LoginForm } from "./login-form";
 import { isDevLoginEnabled } from "@/lib/auth/config";
+import { getT } from "@/lib/i18n/server";
+import { msg } from "@/lib/i18n/translate";
 
-export const metadata = { title: "Sign in" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Sign in") };
+}
 
 const ERRORS: Record<string, string> = {
-  Verification: "That sign-in link has expired or was already used. Ask for a new one.",
-  OAuthAccountNotLinked: "This email is already linked to another sign-in method. Use the one you used before.",
-  AccessDenied: "Access was denied. Try again or use another sign-in method.",
+  Verification: msg("That sign-in link has expired or was already used. Ask for a new one."),
+  OAuthAccountNotLinked: msg("This email is already linked to another sign-in method. Use the one you used before."),
+  AccessDenied: msg("Access was denied. Try again or use another sign-in method."),
 };
-const DEFAULT_ERROR = "Something went wrong while signing in. Please try again in a few minutes.";
+const DEFAULT_ERROR = msg("Something went wrong while signing in. Please try again in a few minutes.");
 
 /** Only same-site paths, never "//host" or absolute URLs. */
 function safeCallback(value: string | undefined): string {
@@ -35,7 +40,11 @@ export default async function LoginPage({
   // Rendered per request: OAuth buttons depend on runtime environment variables
   await connection();
   const { error, callbackUrl } = await searchParams;
-  const initialError = error ? (ERRORS[error] ?? DEFAULT_ERROR) : null;
+  const t = await getT();
+  const initialError = error ? t(ERRORS[error] ?? DEFAULT_ERROR) : null;
+  const [acceptBefore, acceptMiddle, acceptAfter] = t("By signing in you accept the {terms} and the {privacy}.").split(
+    /\{terms\}|\{privacy\}/
+  );
 
   return (
     <main id="main" tabIndex={-1} className="focus:outline-none flex min-h-screen items-center justify-center px-4">
@@ -64,7 +73,7 @@ export default async function LoginPage({
             <Link href="/">MailCraft</Link>
           </p>
           <h1 className="mt-1 text-sm text-text-secondary">
-            Sign in to your account
+            {t("Sign in to your account")}
           </h1>
         </div>
 
@@ -76,9 +85,11 @@ export default async function LoginPage({
           initialError={initialError}
         />
         <p className="mt-6 text-center text-xs text-text-muted">
-          By signing in you accept the{" "}
-          <Link href="/terms" className="underline hover:text-text-secondary">Terms</Link> and the{" "}
-          <Link href="/privacy" className="underline hover:text-text-secondary">Privacy Policy</Link>.
+          {acceptBefore}
+          <Link href="/terms" className="underline hover:text-text-secondary">{t("Terms")}</Link>
+          {acceptMiddle}
+          <Link href="/privacy" className="underline hover:text-text-secondary">{t("Privacy Policy")}</Link>
+          {acceptAfter}
         </p>
       </div>
     </main>

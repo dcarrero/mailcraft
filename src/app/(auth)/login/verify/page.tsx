@@ -1,8 +1,14 @@
 import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Check your email" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Check your email") };
+}
 
-export default function VerifyPage() {
+export default async function VerifyPage() {
+  const t = await getT();
+  const [before, after] = t("Nothing arrived? Check your spam folder or {link}.").split("{link}");
   return (
     <main id="main" tabIndex={-1} className="focus:outline-none flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
@@ -23,14 +29,15 @@ export default function VerifyPage() {
           </svg>
         </div>
         <h1 className="font-display text-[1.75rem] text-text-primary">
-          Check your email
+          {t("Check your email")}
         </h1>
         <p className="mt-2 text-sm text-text-secondary">
-          We sent you a sign-in link. Click the link in your email to continue.
+          {t("We sent you a sign-in link. Click the link in your email to continue.")}
         </p>
         <p className="mt-4 text-xs text-text-muted">
-          Nothing arrived? Check your spam folder or{" "}
-          <Link href="/login" className="font-medium text-accent hover:underline">try again</Link>.
+          {before}
+          <Link href="/login" className="font-medium text-accent hover:underline">{t("try again")}</Link>
+          {after}
         </p>
       </div>
     </main>

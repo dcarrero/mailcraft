@@ -6,7 +6,7 @@
 
 [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Español](README.es.md)
 
-![Version](https://img.shields.io/badge/version-0.9.10-B8401F) ![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Version](https://img.shields.io/badge/version-0.10.0-B8401F) ![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 
 </div>
 
@@ -39,6 +39,7 @@ MailCraft lets you design responsive HTML emails without writing code. You build
 - **Drag & drop** from the sidebar, between columns and within the canvas, with undo/redo
 - **Header and footer presets**: 12 header layouts and 10 footer layouts
 - **Five views**: Visual, Preview, React JSX, HTML and Plain Text
+- **Interface in English and Spanish**: follows the browser language, and can be changed in Settings or in the footer
 - **Gallery** of 27 ready-made templates (welcome, transactional, newsletter, marketing, notifications…), one click to clone
 - **Brand kits**: colors, logo, fonts and footer applied to the whole template, with 20 presets and 29 fonts
 - **Export** to HTML or plain text, and send a test email to yourself

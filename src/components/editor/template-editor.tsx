@@ -9,6 +9,7 @@ import { ExportModal } from "@/components/export/export-modal";
 import { documentToJsx } from "./visual/visual-to-jsx";
 import { generatePlainText } from "@/lib/export/html-export";
 import type { EmailDocument } from "./visual/types";
+import { useT } from "@/lib/i18n/client";
 
 interface BrandKitOption {
   id: string;
@@ -21,12 +22,12 @@ interface BrandKitOption {
 
 const VisualEditor = dynamic(
   () => import("./visual/visual-editor").then((m) => ({ default: m.VisualEditor })),
-  { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-sm text-text-muted">Loading editor...</div> }
+  { ssr: false, loading: () => <EditorLoading /> }
 );
 
 const CodeViewer = dynamic(
   () => import("./code-viewer").then((m) => ({ default: m.CodeViewer })),
-  { ssr: false, loading: () => <div className="flex h-full items-center justify-center bg-[#1E1E1E] text-xs text-[#A3A3A3]">Loading...</div> }
+  { ssr: false, loading: () => <CodeLoading /> }
 );
 
 type CenterTab = "visual" | "preview" | "jsx" | "html" | "text";
@@ -38,6 +39,16 @@ interface TemplateEditorProps {
   initialCode?: string;
   brandKits?: BrandKitOption[];
   initialBrandKitId?: string | null;
+}
+
+function EditorLoading() {
+  const t = useT();
+  return <div className="flex h-full items-center justify-center text-sm text-text-muted">{t("Loading editor...")}</div>;
+}
+
+function CodeLoading() {
+  const t = useT();
+  return <div className="flex h-full items-center justify-center bg-[#1E1E1E] text-xs text-[#A3A3A3]">{t("Loading...")}</div>;
 }
 
 const DEFAULT_DOCUMENT: EmailDocument = {
@@ -52,6 +63,7 @@ export function TemplateEditor({
   brandKits = [],
   initialBrandKitId,
 }: TemplateEditorProps) {
+  const t = useT();
   const [selectedBrandKitId, setSelectedBrandKitId] = useState<string | null>(initialBrandKitId ?? null);
   const activeBrandKit = brandKits.find((k) => k.id === selectedBrandKitId) ?? null;
   const [centerTab, setCenterTab] = useState<CenterTab>("visual");
@@ -94,18 +106,18 @@ export function TemplateEditor({
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        setCompileError("Your session has expired. Sign in again to keep working.");
+        setCompileError(t("Your session has expired. Sign in again to keep working."));
       } else if (data.html) {
         compiledRef.current = serialized;
         setHtml(data.html);
         setText(generatePlainText(data.html));
         setCompileError(null);
       } else {
-        setCompileError(data.error ?? "The preview could not be updated.");
+        setCompileError(data.error ?? t("The preview could not be updated."));
       }
     } catch {
       if (controller.signal.aborted) return;
-      setCompileError("The preview could not be updated. Check your connection.");
+      setCompileError(t("The preview could not be updated. Check your connection."));
     }
     finally {
       if (compileAbort.current === controller) {
@@ -113,7 +125,7 @@ export function TemplateEditor({
         setCompiling(false);
       }
     }
-  }, []);
+  }, [t]);
 
   // Brings the outputs of the given tab up to date with the document
   const refreshOutputs = useCallback((tab: CenterTab, delay: number) => {
@@ -147,9 +159,9 @@ export function TemplateEditor({
     } catch {
       // A redirect to the login page also lands here
       setSaveStatus("error");
-      setSaveError("Could not save. Your session may have expired: sign in again in another tab, then retry.");
+      setSaveError(t("Could not save. Your session may have expired: sign in again in another tab, then retry."));
     }
-  }, [templateId]);
+  }, [templateId, t]);
 
   const handleDocumentChange = useCallback((doc: EmailDocument) => {
     docRef.current = doc;
@@ -196,23 +208,22 @@ export function TemplateEditor({
 
   const TABS: { id: CenterTab; label: string }[] = [
     { id: "visual", label: "Visual" },
-    { id: "preview", label: "Preview" },
+    { id: "preview", label: t("Preview") },
     { id: "jsx", label: "React JSX" },
     { id: "html", label: "HTML" },
-    { id: "text", label: "Plain Text" },
+    { id: "text", label: t("Plain Text") },
   ];
 
   return (
     <div className="flex h-full w-full flex-col">
       {/* The editor needs room: on small screens, say so instead of a broken layout */}
       <div role="note" className="border-b border-border bg-warning-light px-4 py-2 text-xs text-warning lg:hidden">
-        The editor is designed for screens at least 1024 px wide. On a small screen you can still
-        preview and export, but editing works best on a desktop.
+        {t("The editor is designed for screens at least 1024 px wide. On a small screen you can still preview and export, but editing works best on a desktop.")}
       </div>
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-2">
         <div className="flex items-center gap-3">
-          <Link href="/templates" aria-label="Back to templates" className="flex items-center rounded-[var(--radius-sm)] border border-border p-1.5 text-text-muted transition-colors hover:text-text-primary">
+          <Link href="/templates" aria-label={t("Back to templates")} className="flex items-center rounded-[var(--radius-sm)] border border-border p-1.5 text-text-muted transition-colors hover:text-text-primary">
             <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
           </Link>
           <h1 className="text-[15px] font-semibold text-text-primary">{templateName}</h1>
@@ -223,27 +234,27 @@ export function TemplateEditor({
             )}
           </div>
           {saveStatus === "error" && (
-            <button onClick={() => handleSave()} className="text-[11px] font-medium text-accent hover:underline">Retry</button>
+            <button onClick={() => handleSave()} className="text-[11px] font-medium text-accent hover:underline">{t("Retry")}</button>
           )}
         </div>
 
         <div className="flex items-center gap-2">
           {/* Center tabs */}
-          <div role="tablist" aria-label="Editor views" className="flex rounded-[var(--radius-sm)] border border-border">
-            {TABS.map((t) => (
+          <div role="tablist" aria-label={t("Editor views")} className="flex rounded-[var(--radius-sm)] border border-border">
+            {TABS.map((tab) => (
               <button
-                key={t.id}
+                key={tab.id}
                 type="button"
                 role="tab"
-                aria-selected={centerTab === t.id}
-                onClick={() => selectTab(t.id)}
+                aria-selected={centerTab === tab.id}
+                onClick={() => selectTab(tab.id)}
                 className={`px-3 py-1.5 text-xs font-medium transition-colors ${
-                  centerTab === t.id
+                  centerTab === tab.id
                     ? "bg-accent-light text-accent"
                     : "text-text-muted hover:text-text-secondary"
                 }`}
               >
-                {t.label}
+                {tab.label}
               </button>
             ))}
           </div>
@@ -258,7 +269,7 @@ export function TemplateEditor({
                 </div>
               )}
               <select
-                aria-label="Brand kit"
+                aria-label={t("Brand kit")}
                 value={selectedBrandKitId ?? ""}
                 onChange={async (e) => {
                   const kitId = e.target.value || null;
@@ -268,12 +279,12 @@ export function TemplateEditor({
                     if (result?.error) { setSaveStatus("error"); setSaveError(result.error); }
                   } catch {
                     setSaveStatus("error");
-                    setSaveError("Could not change the brand kit. Your session may have expired.");
+                    setSaveError(t("Could not change the brand kit. Your session may have expired."));
                   }
                 }}
                 className="rounded-[var(--radius-sm)] border border-border bg-transparent px-2 py-1.5 text-xs text-text-secondary"
               >
-                <option value="">No brand kit</option>
+                <option value="">{t("No brand kit")}</option>
                 {brandKits.map((k) => (
                   <option key={k.id} value={k.id}>{k.name}</option>
                 ))}
@@ -290,7 +301,7 @@ export function TemplateEditor({
             className="flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-border-muted hover:text-text-primary"
           >
             <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" /></svg>
-            Export
+            {t("Export")}
           </button>
 
           <button
@@ -302,7 +313,7 @@ export function TemplateEditor({
               <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
               <polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" />
             </svg>
-            Save
+            {t("Save")}
           </button>
         </div>
       </div>
@@ -326,19 +337,19 @@ export function TemplateEditor({
               <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
               </svg>
-              <span className="text-xs font-medium text-text-secondary">Email Preview</span>
-              {compiling && <span className="ml-auto text-[10px] text-text-muted">Compiling...</span>}
+              <span className="text-xs font-medium text-text-secondary">{t("Email Preview")}</span>
+              {compiling && <span className="ml-auto text-[10px] text-text-muted">{t("Compiling...")}</span>}
             </div>
             {compileError && (
               <p role="alert" className="border-b border-border bg-error-light px-4 py-2 text-xs text-error">
-                {compileError} {html && "Showing the last version that worked."}
+                {compileError} {html && t("Showing the last version that worked.")}
               </p>
             )}
             <div className="flex-1 overflow-auto bg-[#F0F0EE] p-8">
               {html ? (
                 <iframe
                   srcDoc={html}
-                  title="Email Preview"
+                  title={t("Email Preview")}
                   className="mx-auto block w-[600px] border-0 bg-white shadow-md"
                   style={{ minHeight: "100%" }}
                   sandbox=""
@@ -352,7 +363,7 @@ export function TemplateEditor({
                 />
               ) : (
                 <div className="flex h-full items-center justify-center text-sm text-text-muted">
-                  {compiling ? "Compiling..." : "Add blocks to see a preview"}
+                  {compiling ? t("Compiling...") : t("Add blocks to see a preview")}
                 </div>
               )}
             </div>
@@ -366,8 +377,8 @@ export function TemplateEditor({
               <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
               </svg>
-              <span className="font-mono text-xs text-[#CCC]">Generated React Email JSX</span>
-              {compiling && <span className="ml-auto text-[10px] text-[#A3A3A3]">Compiling...</span>}
+              <span className="font-mono text-xs text-[#CCC]">{t("Generated React Email JSX")}</span>
+              {compiling && <span className="ml-auto text-[10px] text-[#A3A3A3]">{t("Compiling...")}</span>}
             </div>
             <div className="min-h-0 flex-1 overflow-hidden">
               <CodeViewer value={jsx} language="typescript" />
@@ -378,11 +389,11 @@ export function TemplateEditor({
         {centerTab === "html" && (
           <div className="flex flex-1 flex-col overflow-hidden">
             <div className="flex items-center gap-2 border-b border-[#333] bg-[#1E1E1E] px-4 py-2">
-              <span className="font-mono text-xs text-[#CCC]">Compiled HTML output</span>
-              {compiling && <span className="ml-auto text-[10px] text-[#A3A3A3]">Compiling...</span>}
+              <span className="font-mono text-xs text-[#CCC]">{t("Compiled HTML output")}</span>
+              {compiling && <span className="ml-auto text-[10px] text-[#A3A3A3]">{t("Compiling...")}</span>}
             </div>
             <div className="min-h-0 flex-1 overflow-hidden">
-              <CodeViewer value={html ?? (compiling ? "Compiling..." : "No HTML yet. Add blocks to generate.")} language="html" />
+              <CodeViewer value={html ?? (compiling ? t("Compiling...") : t("No HTML yet. Add blocks to generate."))} language="html" />
             </div>
           </div>
         )}
@@ -390,10 +401,10 @@ export function TemplateEditor({
         {centerTab === "text" && (
           <div className="flex flex-1 flex-col overflow-hidden">
             <div className="flex items-center gap-2 border-b border-[#333] bg-[#1E1E1E] px-4 py-2">
-              <span className="font-mono text-xs text-[#CCC]">Plain text version</span>
+              <span className="font-mono text-xs text-[#CCC]">{t("Plain text version")}</span>
             </div>
             <div className="min-h-0 flex-1 overflow-hidden">
-              <CodeViewer value={text || "No text content yet."} language="plaintext" />
+              <CodeViewer value={text || t("No text content yet.")} language="plaintext" />
             </div>
           </div>
         )}
@@ -405,11 +416,12 @@ export function TemplateEditor({
 }
 
 function SaveStatusBadge({ status }: { status: "saved" | "unsaved" | "saving" | "error" }) {
+  const t = useT();
   const config = {
-    saved: { bg: "bg-success-light", text: "text-success", label: "Saved" },
-    unsaved: { bg: "bg-warning-light", text: "text-[#A16207]", label: "Unsaved" },
-    saving: { bg: "bg-info-light", text: "text-info", label: "Saving..." },
-    error: { bg: "bg-error-light", text: "text-error", label: "Save failed" },
+    saved: { bg: "bg-success-light", text: "text-success", label: t("Saved") },
+    unsaved: { bg: "bg-warning-light", text: "text-[#A16207]", label: t("Unsaved") },
+    saving: { bg: "bg-info-light", text: "text-info", label: t("Saving...") },
+    error: { bg: "bg-error-light", text: "text-error", label: t("Save failed") },
   }[status];
   return (
     <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${config.bg} ${config.text}`}>

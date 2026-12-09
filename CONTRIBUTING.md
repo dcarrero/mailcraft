@@ -44,6 +44,10 @@ npm run test:e2e
 
 CI runs them on every push and pull request.
 
+## Translations
+
+The interface is in English and Spanish. English text is the key: wrap visible text with `t("…")` (`useT()` in client components, `await getT()` on the server) and add the Spanish entry to the matching file in `src/lib/i18n/messages/es/`. Text defined in lists is marked with `msg("…")` and shown with `t(value)`. Use placeholders for values: `t("Updated {date}", { date })`. `npm run test` fails if a marked text has no Spanish entry, if placeholders differ or if an entry is no longer used. Long legal pages have one component per language instead.
+
 ## Conventions
 
 - **Code, comments and UI text in English.**

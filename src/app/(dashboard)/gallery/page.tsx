@@ -3,8 +3,13 @@ import { getGalleryTemplatesByCategory } from "@/lib/templates/loader";
 import { TemplateCard } from "@/components/gallery/template-card";
 import { CategoryFilter } from "@/components/gallery/category-filter";
 import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
+import type { T } from "@/lib/i18n/translate";
 
-export const metadata = { title: "Template gallery" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Template gallery") };
+}
 
 const PER_PAGE = 9;
 
@@ -14,6 +19,7 @@ interface GalleryPageProps {
 
 export default async function GalleryPage({ searchParams }: GalleryPageProps) {
   const params = await searchParams;
+  const t = await getT();
   const category = params.category ?? "all";
   const query = params.q ?? "";
   const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
@@ -23,10 +29,10 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
   if (query) {
     const lower = query.toLowerCase();
     templates = templates.filter(
-      (t) =>
-        t.name.toLowerCase().includes(lower) ||
-        t.description.toLowerCase().includes(lower) ||
-        t.tags.some((tag) => tag.toLowerCase().includes(lower))
+      (tpl) =>
+        tpl.name.toLowerCase().includes(lower) ||
+        tpl.description.toLowerCase().includes(lower) ||
+        tpl.tags.some((tag) => tag.toLowerCase().includes(lower))
     );
   }
 
@@ -50,14 +56,13 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
         <div className="flex items-end justify-between">
           <div>
             <h1 className="font-display text-[1.75rem] text-text-primary">
-              Template Gallery
+              {t("Template Gallery")}
             </h1>
             <p className="mt-1 text-sm text-text-secondary">
-              Browse professionally designed email templates. Clone any to get
-              started.
+              {t("Browse professionally designed email templates. Clone any to get started.")}
             </p>
           </div>
-          <SearchBox defaultValue={query} category={category} />
+          <SearchBox defaultValue={query} category={category} t={t} />
         </div>
 
         {/* Filters */}
@@ -69,19 +74,19 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
         {templates.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <p className="text-sm text-text-muted">
-              No templates found{query ? ` for "${query}"` : ""}.
+              {query ? t("No templates found for \"{query}\".", { query }) : t("No templates found.")}
             </p>
           </div>
         ) : (
           <>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {paginated.map((t) => (
+              {paginated.map((tpl) => (
                 <TemplateCard
-                  key={t.slug}
-                  name={t.name}
-                  slug={t.slug}
-                  description={t.description}
-                  category={t.category}
+                  key={tpl.slug}
+                  name={tpl.name}
+                  slug={tpl.slug}
+                  description={tpl.description}
+                  category={tpl.category}
                 />
               ))}
             </div>
@@ -93,7 +98,7 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
                 {page > 1 ? (
                   <Link
                     href={pageUrl(page - 1)}
-                    aria-label="Previous page"
+                    aria-label={t("Previous page")}
                     className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] text-sm text-text-secondary hover:bg-border-muted"
                   >
                     <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -113,7 +118,7 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
                   <Link
                     key={p}
                     href={pageUrl(p)}
-                    aria-label={`Page ${p}`}
+                    aria-label={t("Page {page}", { page: p })}
                     aria-current={p === page ? "page" : undefined}
                     className={`flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] text-sm font-medium transition-colors ${
                       p === page
@@ -129,7 +134,7 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
                 {page < totalPages ? (
                   <Link
                     href={pageUrl(page + 1)}
-                    aria-label="Next page"
+                    aria-label={t("Next page")}
                     className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] text-sm text-text-secondary hover:bg-border-muted"
                   >
                     <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -148,7 +153,11 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
 
             {/* Count */}
             <p className="text-center text-xs text-text-muted">
-              Showing {(page - 1) * PER_PAGE + 1}–{Math.min(page * PER_PAGE, templates.length)} of {templates.length} templates
+              {t("Showing {from}–{to} of {total} templates", {
+                from: (page - 1) * PER_PAGE + 1,
+                to: Math.min(page * PER_PAGE, templates.length),
+                total: templates.length,
+              })}
             </p>
           </>
         )}
@@ -157,7 +166,7 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
   );
 }
 
-function SearchBox({ defaultValue, category }: { defaultValue: string; category: string }) {
+function SearchBox({ defaultValue, category, t }: { defaultValue: string; category: string; t: T }) {
   return (
     <form action="/gallery" method="GET" role="search">
       {category !== "all" && <input type="hidden" name="category" value={category} />}
@@ -176,9 +185,9 @@ function SearchBox({ defaultValue, category }: { defaultValue: string; category:
         <input
           type="search"
           name="q"
-          aria-label="Search templates"
+          aria-label={t("Search templates")}
           defaultValue={defaultValue}
-          placeholder="Search templates..."
+          placeholder={t("Search templates...")}
           className="w-full bg-transparent text-sm text-text-primary outline-none placeholder:text-text-muted"
         />
       </div>

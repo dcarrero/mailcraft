@@ -7,6 +7,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { html } from "@codemirror/lang-html";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { syntaxHighlighting, defaultHighlightStyle } from "@codemirror/language";
+import { useT } from "@/lib/i18n/client";
 
 function getLanguageExtension(language: "typescript" | "html" | "plaintext") {
   switch (language) {
@@ -28,6 +29,7 @@ export function CodeViewer({ value, language }: CodeViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const [copied, setCopied] = useState(false);
+  const t = useT();
 
   async function handleCopy() {
     await navigator.clipboard.writeText(value);
@@ -101,7 +103,7 @@ export function CodeViewer({ value, language }: CodeViewerProps) {
         onClick={handleCopy}
         className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-[var(--radius-sm)] bg-[#333] px-2 py-1 text-[11px] text-[#CCC] transition-colors hover:bg-[#444]"
       >
-        {copied ? "Copied!" : "Copy"}
+        {copied ? t("Copied!") : t("Copy")}
       </button>
       <div
         ref={containerRef}

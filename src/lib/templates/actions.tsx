@@ -6,18 +6,20 @@ import { getGalleryTemplateBySlug } from "./loader";
 import { documentToJsx } from "@/components/editor/visual/visual-to-jsx";
 import { checkTemplateQuota, quotaLockKey } from "@/lib/plans";
 import { withLocks } from "@/lib/db/lock";
+import { getT } from "@/lib/i18n/server";
 
 export async function cloneGalleryTemplate(
   slug: string
 ): Promise<{ error?: string; templateId?: string }> {
   const session = await auth();
-  if (!session?.user?.id) return { error: "You must be signed in" };
+  const t = await getT();
+  if (!session?.user?.id) return { error: t("You must be signed in") };
 
   const userId = session.user.id;
-  if (typeof slug !== "string" || slug.length > 100) return { error: "Template not found" };
+  if (typeof slug !== "string" || slug.length > 100) return { error: t("Template not found") };
 
   const gallery = await getGalleryTemplateBySlug(slug);
-  if (!gallery) return { error: "Template not found" };
+  if (!gallery) return { error: t("Template not found") };
 
   const { metadata, component: Component, visualJson, sourceCode } = gallery;
 
@@ -34,7 +36,7 @@ export async function cloneGalleryTemplate(
 
   // Quota check, slug choice and insert under one per-user lock
   return withLocks([quotaLockKey(userId)], async (tx) => {
-    const quotaError = await checkTemplateQuota(userId, tx);
+    const quotaError = await checkTemplateQuota(userId, tx, t);
     if (quotaError) return { error: quotaError };
 
     // Generate unique slug

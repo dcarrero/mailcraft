@@ -2,14 +2,19 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
+import { getLocale, getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Dashboard" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Dashboard") };
+}
 
 export default async function DashboardPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
   const userId = session.user.id;
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
 
   const [user, templateCount, exportCount, brandKitCount, recentTemplates] =
     await Promise.all([
@@ -38,7 +43,7 @@ export default async function DashboardPage() {
 
   const stats = [
     {
-      label: "Templates",
+      label: t("Templates"),
       value: templateCount,
       icon: (
         <svg className="h-5 w-5" viewBox="0 0 16 16" fill="none">
@@ -61,7 +66,7 @@ export default async function DashboardPage() {
       ),
     },
     {
-      label: "Exports",
+      label: t("Exports"),
       value: exportCount,
       icon: (
         <svg className="h-5 w-5" viewBox="0 0 16 16" fill="none">
@@ -83,7 +88,7 @@ export default async function DashboardPage() {
       ),
     },
     {
-      label: "Brand Kits",
+      label: t("Brand Kits"),
       value: brandKitCount,
       icon: (
         <svg className="h-5 w-5" viewBox="0 0 16 16" fill="none">
@@ -99,8 +104,8 @@ export default async function DashboardPage() {
       ),
     },
     {
-      label: "Gallery",
-      value: "Browse",
+      label: t("Gallery"),
+      value: t("Browse"),
       icon: (
         <svg className="h-5 w-5" viewBox="0 0 16 16" fill="none">
           <rect
@@ -133,10 +138,10 @@ export default async function DashboardPage() {
         {/* Header */}
         <div>
           <h1 className="font-display text-[1.75rem] text-text-primary">
-            {displayName ? `Welcome back, ${displayName}` : "Welcome"}
+            {displayName ? t("Welcome back, {name}", { name: displayName }) : t("Welcome back")}
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
-            Here&apos;s an overview of your MailCraft workspace.
+            {t("Here's an overview of your MailCraft workspace.")}
           </p>
         </div>
 
@@ -174,27 +179,27 @@ export default async function DashboardPage() {
         {/* Recent templates */}
         <div>
           <h2 className="text-[15px] font-semibold text-text-primary">
-            Recent Templates
+            {t("Recent Templates")}
           </h2>
           {recentTemplates.length === 0 ? (
             <div className="mt-3 flex flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-border py-12 text-center">
               <p className="text-sm text-text-muted">
-                No templates yet.{" "}
+                {t("No templates yet.")}{" "}
                 <Link
                   href="/gallery"
                   className="text-accent hover:underline"
                 >
-                  Browse the gallery
+                  {t("Browse the gallery")}
                 </Link>{" "}
-                or create one from scratch.
+                {t("or create one from scratch.")}
               </p>
             </div>
           ) : (
             <div className="mt-3 overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface">
-              {recentTemplates.map((t, i) => (
+              {recentTemplates.map((tpl, i) => (
                 <Link
-                  key={t.id}
-                  href={`/templates/${t.id}/edit`}
+                  key={tpl.id}
+                  href={`/templates/${tpl.id}/edit`}
                   className={`flex items-center justify-between px-4 py-3 transition-colors hover:bg-border-muted/30 ${
                     i < recentTemplates.length - 1
                       ? "border-b border-border-muted"
@@ -202,19 +207,19 @@ export default async function DashboardPage() {
                   }`}
                 >
                   <span className="text-sm font-medium text-text-primary">
-                    {t.name}
+                    {tpl.name}
                   </span>
                   <div className="flex items-center gap-3">
                     <span className="text-xs text-text-muted">
-                      {new Intl.DateTimeFormat("en", {
+                      {new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en", {
                         month: "short",
                         day: "numeric",
                         hour: "2-digit",
                         minute: "2-digit",
-                      }).format(t.updatedAt)}
+                      }).format(tpl.updatedAt)}
                     </span>
                     <span className="text-xs font-medium text-accent">
-                      Edit
+                      {t("Edit")}
                     </span>
                   </div>
                 </Link>
@@ -226,26 +231,26 @@ export default async function DashboardPage() {
         {/* Quick actions */}
         <div>
           <h2 className="text-[15px] font-semibold text-text-primary">
-            Quick Actions
+            {t("Quick Actions")}
           </h2>
           <div className="mt-3 flex flex-wrap gap-3">
             <Link
               href="/templates"
               className="rounded-[var(--radius-sm)] bg-accent px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
             >
-              New template
+              {t("New template")}
             </Link>
             <Link
               href="/gallery"
               className="rounded-[var(--radius-sm)] border border-border px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-border-muted hover:text-text-primary"
             >
-              Browse gallery
+              {t("Browse gallery")}
             </Link>
             <Link
               href="/brand-kit"
               className="rounded-[var(--radius-sm)] border border-border px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-border-muted hover:text-text-primary"
             >
-              Brand kit
+              {t("Brand kit")}
             </Link>
           </div>
         </div>

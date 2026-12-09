@@ -3,30 +3,32 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n/client";
+import { msg } from "@/lib/i18n/translate";
 
 const navigation = [
   {
-    name: "Dashboard",
+    name: msg("Dashboard"),
     href: "/dashboard",
     icon: DashboardIcon,
   },
   {
-    name: "Templates",
+    name: msg("Templates"),
     href: "/templates",
     icon: TemplatesIcon,
   },
   {
-    name: "Gallery",
+    name: msg("Gallery"),
     href: "/gallery",
     icon: GalleryIcon,
   },
   {
-    name: "Brand Kit",
+    name: msg("Brand Kit"),
     href: "/brand-kit",
     icon: BrandKitIcon,
   },
   {
-    name: "Exports",
+    name: msg("Exports"),
     href: "/exports",
     icon: ExportsIcon,
   },
@@ -34,12 +36,12 @@ const navigation = [
 
 const bottomNavigation = [
   {
-    name: "Settings",
+    name: msg("Settings"),
     href: "/settings",
     icon: SettingsIcon,
   },
   {
-    name: "About",
+    name: msg("About"),
     href: "/about",
     icon: AboutIcon,
   },
@@ -48,6 +50,7 @@ const bottomNavigation = [
 type NavItem = (typeof navigation)[number];
 
 function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: string; onNavigate?: () => void }) {
+  const t = useT();
   const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
   return (
     <Link
@@ -64,12 +67,13 @@ function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: stri
         aria-hidden="true"
         className={`h-4 w-4 shrink-0 ${isActive ? "text-accent" : "text-text-muted"}`}
       />
-      {item.name}
+      {t(item.name)}
     </Link>
   );
 }
 
 function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+  const t = useT();
   return (
     <>
       {/* Logo */}
@@ -87,7 +91,7 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate
         </Link>
       </div>
 
-      <nav aria-label="Main" className="flex flex-1 flex-col">
+      <nav aria-label={t("Main")} className="flex flex-1 flex-col">
         <div className="flex-1 space-y-0.5 px-3 py-2">
           {navigation.map((item) => (
             <NavLink key={item.name} item={item} pathname={pathname} onNavigate={onNavigate} />
@@ -104,6 +108,7 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate
 }
 
 export function Sidebar() {
+  const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -132,7 +137,7 @@ export function Sidebar() {
         ref={buttonRef}
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Open menu"
+        aria-label={t("Open menu")}
         aria-expanded={open}
         aria-controls="mobile-nav"
         className="fixed left-3 top-2.5 z-30 flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border border-border bg-surface text-text-secondary md:hidden"
@@ -146,13 +151,13 @@ export function Sidebar() {
           <div className="absolute inset-0 bg-black/30" onClick={() => setOpen(false)} aria-hidden="true" />
           <aside
             id="mobile-nav"
-            aria-label="Menu"
+            aria-label={t("Menu")}
             className="relative flex h-full w-[260px] max-w-[85vw] flex-col border-r border-border bg-surface shadow-lg"
           >
             <button
               type="button"
               onClick={() => { setOpen(false); buttonRef.current?.focus(); }}
-              aria-label="Close menu"
+              aria-label={t("Close menu")}
               className="absolute right-2 top-2.5 flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] text-text-muted hover:bg-border-muted"
               autoFocus
             >

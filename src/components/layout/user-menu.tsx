@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { signOut } from "next-auth/react";
+import { useT } from "@/lib/i18n/client";
 
 interface UserMenuProps {
   name: string;
@@ -10,6 +11,7 @@ interface UserMenuProps {
 }
 
 export function UserMenu({ name, email, image }: UserMenuProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -36,7 +38,7 @@ export function UserMenu({ name, email, image }: UserMenuProps) {
         type="button"
         aria-expanded={open}
         aria-controls="user-menu"
-        aria-label={`Account menu for ${name}`}
+        aria-label={t("Account menu for {name}", { name })}
         onClick={() => setOpen(!open)}
         className="flex items-center gap-2 rounded-[var(--radius-full)] px-2 py-1 transition-colors duration-100 hover:bg-border-muted"
       >
@@ -64,7 +66,7 @@ export function UserMenu({ name, email, image }: UserMenuProps) {
             onClick={() => signOut({ callbackUrl: "/" })}
             className="flex w-full items-center px-3 py-2 text-sm text-text-secondary transition-colors duration-100 hover:bg-border-muted hover:text-text-primary"
           >
-            Sign out
+            {t("Sign out")}
           </button>
         </div>
       )}

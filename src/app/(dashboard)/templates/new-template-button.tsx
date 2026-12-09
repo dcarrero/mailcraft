@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createTemplate } from "@/lib/templates/save-action";
 import { Modal } from "@/components/ui/modal";
+import { useT } from "@/lib/i18n/client";
 
 interface NewTemplateButtonProps {
   disabled: boolean;
@@ -17,6 +18,7 @@ export function NewTemplateButton({ disabled, disabledReason }: NewTemplateButto
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const t = useT();
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -33,7 +35,7 @@ export function NewTemplateButton({ disabled, disabledReason }: NewTemplateButto
         router.push(`/templates/${result.templateId}/edit`);
       }
     } catch {
-      setError("Could not create the template. Your session may have expired: reload the page and sign in again.");
+      setError(t("Could not create the template. Your session may have expired: reload the page and sign in again."));
       setLoading(false);
     }
   }
@@ -47,7 +49,7 @@ export function NewTemplateButton({ disabled, disabledReason }: NewTemplateButto
           className="flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-accent px-4 py-2 text-sm font-semibold text-text-inverse opacity-50"
         >
           <PlusIcon />
-          New template
+          {t("New template")}
         </button>
         {disabledReason && (
           <p id="new-template-limit" className="text-xs text-text-muted">{disabledReason}</p>
@@ -63,7 +65,7 @@ export function NewTemplateButton({ disabled, disabledReason }: NewTemplateButto
         className="flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-accent px-4 py-2 text-sm font-semibold text-text-inverse transition-colors hover:bg-accent-hover"
       >
         <PlusIcon />
-        New template
+        {t("New template")}
       </button>
 
       <Modal
@@ -73,19 +75,19 @@ export function NewTemplateButton({ disabled, disabledReason }: NewTemplateButto
           setName("");
           setError(null);
         }}
-        title="New template"
+        title={t("New template")}
         className="max-w-sm"
       >
         <form onSubmit={handleCreate} className="space-y-4 p-5">
           <label htmlFor="new-template-name" className="block text-xs font-medium text-text-secondary">
-            Template name
+            {t("Template name")}
           </label>
           <input
             id="new-template-name"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Template name"
+            placeholder={t("Template name")}
             autoFocus
             className="w-full rounded-[var(--radius-sm)] border border-border px-3 py-2.5 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent"
           />
@@ -102,14 +104,14 @@ export function NewTemplateButton({ disabled, disabledReason }: NewTemplateButto
               }}
               className="rounded-[var(--radius-sm)] px-4 py-2 text-sm font-medium text-text-secondary hover:bg-border-muted"
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               type="submit"
               disabled={loading || !name.trim()}
               className="rounded-[var(--radius-sm)] bg-accent px-4 py-2 text-sm font-semibold text-text-inverse transition-colors hover:bg-accent-hover disabled:opacity-50"
             >
-              {loading ? "Creating..." : "Create"}
+              {loading ? t("Creating...") : t("Create")}
             </button>
           </div>
         </form>

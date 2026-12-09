@@ -2,12 +2,18 @@ import type { EmailDocument } from "@/components/editor/visual/types";
 import { documentToJsx } from "@/components/editor/visual/visual-to-jsx";
 import { renderJsxSource, TemplateRenderError } from "./safe-jsx-renderer";
 import { emailDocumentSchema, firstError } from "@/lib/validation";
+import { msg } from "@/lib/i18n/translate";
 
 /** Full validation of a visual document coming from the client. */
 export function assertEmailDocument(value: unknown): asserts value is EmailDocument {
   const parsed = emailDocumentSchema.safeParse(value);
   if (!parsed.success) {
-    throw new TemplateRenderError(`Invalid document: ${firstError(parsed.error)}`);
+    const err = new TemplateRenderError(msg("Invalid document: {details}"), {
+      details: firstError(parsed.error),
+    });
+    // The validation detail is translated too
+    err.translated = (t) => t("Invalid document: {details}", { details: firstError(parsed.error, t) });
+    throw err;
   }
 }
 
@@ -20,7 +26,7 @@ export async function renderEmailDocument(
   try {
     codeJsx = documentToJsx(doc);
   } catch {
-    throw new TemplateRenderError("Invalid document blocks");
+    throw new TemplateRenderError(msg("Invalid document blocks"));
   }
   const html = await renderJsxSource(codeJsx);
   return { codeJsx, html };
