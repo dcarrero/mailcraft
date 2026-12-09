@@ -2,6 +2,16 @@
 
 All notable changes to MailCraft are documented here.
 
+## [0.9.8] — 2026-12-09
+
+### Changed
+- **Babel 8** for the parser of the template interpreter, and **Vitest 5**. `@types/node` now matches the minimum supported Node.js (22)
+
+### Added
+- **CodeQL** security analysis on every push and pull request, and weekly
+- The `main` branch is protected: CI must pass, no force pushes or deletion
+- Test that runs every gallery template along the whole path a user takes: gallery page, clone into the visual editor, save and export
+
 ## [0.9.7] — 2026-12-09
 
 ### Added
