@@ -1,0 +1,81 @@
+{
+  "name": "mailcraft",
+  "version": "0.9.0",
+  "description": "Open source email template builder with a visual drag & drop editor, powered by React Email.",
+  "license": "AGPL-3.0-only",
+  "author": "David Carrero F-B (https://colorvivo.com)",
+  "homepage": "https://github.com/dcarrero/mailcraft#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dcarrero/mailcraft.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dcarrero/mailcraft/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@auth/prisma-adapter": "^2.11.3",
+    "@babel/parser": "^7.26.0",
+    "@babel/types": "^7.26.0",
+    "@base-ui/react": "^1.3.0",
+    "@codemirror/autocomplete": "^6.20.1",
+    "@codemirror/lang-html": "^6.4.11",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/state": "^6.6.0",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@codemirror/view": "^6.40.0",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@react-email/components": "^1.0.12",
+    "@react-email/render": "^2.3.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "codemirror": "^6.0.2",
+    "lucide-react": "^1.7.0",
+    "next": "16.5.1",
+    "next-auth": "^5.0.0-beta.32",
+    "nodemailer": "^10.6.5",
+    "pg": "^8.20.0",
+    "prisma": "^7.10.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "sucrase": "^3.35.0",
+    "tailwind-merge": "^3.5.0",
+    "tw-animate-css": "^1.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.20.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.1",
+    "shadcn": "^4.24.1",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^3.0.0"
+  },
+  "overrides": {
+    "next-auth": {
+      "nodemailer": "$nodemailer"
+    }
+  }
+}

@@ -1,0 +1,387 @@
+"use client";
+
+import { useEffect, useCallback, useState, useRef } from "react";
+import {
+  DndContext,
+  DragEndEvent,
+  DragStartEvent,
+  DragOverEvent,
+  DragOverlay,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  pointerWithin,
+  rectIntersection,
+  type CollisionDetection,
+} from "@dnd-kit/core";
+import { BlockSidebar } from "./block-sidebar";
+import { EditorCanvas } from "./editor-canvas";
+import { PropertiesPanel } from "./properties-panel";
+import { useEditorState } from "./use-editor-state";
+import { EmailDocument, BlockType, BLOCK_DEFINITIONS } from "./types";
+
+// Custom collision: only detect when pointer is actually inside a droppable
+const pointerInsideOnly: CollisionDetection = (args) => {
+  const pointerCollisions = pointerWithin(args);
+  if (pointerCollisions.length > 0) return pointerCollisions;
+  return rectIntersection(args);
+};
+
+export interface BrandKitColors {
+  id: string;
+  name: string;
+  primaryColor: string | null;
+  secondaryColor: string | null;
+  fontFamily: string | null;
+  logoUrl: string | null;
+}
+
+interface VisualEditorProps {
+  initialDocument: EmailDocument;
+  onDocumentChange: (doc: EmailDocument) => void;
+  brandKit?: BrandKitColors | null;
+}
+
+export function VisualEditor({
+  initialDocument,
+  onDocumentChange,
+  brandKit,
+}: VisualEditorProps) {
+  const [showProps, setShowProps] = useState(true);
+  const [panelWidth, setPanelWidth] = useState(240);
+  const isResizing = useRef(false);
+  const resizeHandleRef = useRef<HTMLDivElement>(null);
+  const [dragInfo, setDragInfo] = useState<{ type: string; label: string } | null>(null);
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
+
+  const {
+    document: doc,
+    blocks,
+    selectedBlockId,
+    selectedBlock,
+    selectedBlockPath,
+    addBlock,
+    moveBlock,
+    moveToColumn,
+    reorderInColumn,
+    moveRootToColumn,
+    moveColumnToRoot,
+    updateBlock,
+    updateSettings,
+    applyBrandKit,
+    deleteBlock,
+    duplicateBlock,
+    selectBlock,
+    undo,
+    redo,
+  } = useEditorState(initialDocument);
+
+  // Apply brand kit to ALL blocks when it changes
+  const prevBrandKitId = useRef(brandKit?.id);
+  useEffect(() => {
+    if (brandKit && brandKit.id !== prevBrandKitId.current) {
+      prevBrandKitId.current = brandKit.id;
+      applyBrandKit(brandKit.primaryColor, brandKit.secondaryColor, brandKit.fontFamily);
+    } else if (!brandKit && prevBrandKitId.current) {
+      prevBrandKitId.current = undefined;
+      // Reset to defaults
+      applyBrandKit(null, null, null);
+    }
+  }, [brandKit, applyBrandKit]);
+
+  // Wrap addBlock to apply brand kit colors to new blocks
+  const addBlockWithBrand = useCallback(
+    (blockType: BlockType, index?: number, parentId?: string, columnIndex?: number) => {
+      addBlock(blockType, index, parentId, columnIndex);
+      // After adding, if brand kit is active, update the new block's colors
+      // The selectedBlockId will be set to the new block by the reducer
+      if (brandKit) {
+        // Use a microtask to apply after state update
+        queueMicrotask(() => {
+          const newId = doc.blocks[doc.blocks.length - 1]?.id;
+          if (!newId) return;
+          const overrides: Record<string, unknown> = {};
+          if (brandKit.primaryColor) {
+            if (["button", "header"].includes(blockType)) overrides.backgroundColor = brandKit.primaryColor;
+            if (["link"].includes(blockType)) overrides.color = brandKit.primaryColor;
+          }
+          if (brandKit.secondaryColor) {
+            if (["text", "heading"].includes(blockType)) overrides.color = brandKit.secondaryColor;
+          }
+          if (brandKit.fontFamily) {
+            if (["text", "heading"].includes(blockType)) overrides.fontFamily = brandKit.fontFamily;
+          }
+          if (Object.keys(overrides).length > 0) {
+            updateBlock(newId, overrides);
+          }
+        });
+      }
+    },
+    [addBlock, brandKit, doc.blocks, updateBlock]
+  );
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+  );
+
+  useEffect(() => {
+    onDocumentChange(doc);
+  }, [doc, onDocumentChange]);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+      }
+      if (e.key === "Delete" || e.key === "Backspace") {
+        if (
+          selectedBlockId &&
+          !(e.target instanceof HTMLInputElement) &&
+          !(e.target instanceof HTMLTextAreaElement)
+        ) {
+          e.preventDefault();
+          deleteBlock(selectedBlockId);
+        }
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedBlockId, deleteBlock, undo, redo]);
+
+  // --- Resize handle logic ---
+  const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    isResizing.current = true;
+    const startX = e.clientX;
+    const startWidth = panelWidth;
+
+    function onMouseMove(ev: MouseEvent) {
+      if (!isResizing.current) return;
+      const delta = startX - ev.clientX;
+      const newWidth = Math.min(400, Math.max(180, startWidth + delta));
+      setPanelWidth(newWidth);
+    }
+
+    function onMouseUp() {
+      isResizing.current = false;
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseup", onMouseUp);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    }
+
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseup", onMouseUp);
+  }, [panelWidth]);
+
+  // --- Drag overlay info ---
+  const handleDragStart = useCallback(
+    (event: DragStartEvent) => {
+      const data = event.active.data.current;
+      if (data?.type === "new-block") {
+        const def = BLOCK_DEFINITIONS.find((d) => d.type === data.blockType);
+        setDragInfo({ type: data.blockType as string, label: def?.label ?? data.blockType });
+      } else if (data?.type === "column-child") {
+        const block = blocks.flatMap((b) =>
+          b.type === "columns" ? b.columns.flatMap((c) => c.blocks) : []
+        ).find((b) => b.id === event.active.id);
+        setDragInfo({ type: block?.type ?? "block", label: block?.type ?? "Block" });
+      } else {
+        const block = blocks.find((b) => b.id === event.active.id);
+        setDragInfo({ type: block?.type ?? "block", label: block?.type ?? "Block" });
+      }
+    },
+    [blocks]
+  );
+
+  const handleDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      setDragInfo(null);
+      setDropTargetId(null);
+      const { active, over } = event;
+      if (!over) return;
+
+      const activeData = active.data.current;
+      const overData = over.data.current;
+      const overId = String(over.id);
+
+      // ─── Case 1: New block from sidebar ───────────
+      if (activeData?.type === "new-block") {
+        const blockType = activeData.blockType as BlockType;
+
+        if (overData?.type === "column") {
+          addBlockWithBrand(blockType, undefined, overData.parentId, overData.columnIndex);
+          return;
+        }
+        if (overData?.type === "column-child") {
+          addBlockWithBrand(blockType, undefined, overData.parentId, overData.columnIndex);
+          return;
+        }
+
+        const overIndex = blocks.findIndex((b) => b.id === over.id);
+        addBlockWithBrand(blockType, overIndex >= 0 ? overIndex : undefined);
+        return;
+      }
+
+      // ─── Case 2: Column child being dragged ──────
+      if (activeData?.type === "column-child") {
+        const fromParent = activeData.parentId as string;
+        const fromCol = activeData.columnIndex as number;
+
+        // Dropped on a column drop zone
+        if (overData?.type === "column") {
+          moveToColumn(String(active.id), overData.parentId as string, overData.columnIndex as number);
+          return;
+        }
+
+        // Dropped on another column child
+        if (overData?.type === "column-child") {
+          const toParent = overData.parentId as string;
+          const toCol = overData.columnIndex as number;
+
+          if (fromParent === toParent && fromCol === toCol) {
+            const parentBlock = blocks.find((b) => b.id === fromParent);
+            if (parentBlock?.type === "columns") {
+              const colBlocks = parentBlock.columns[fromCol].blocks;
+              const fromIndex = colBlocks.findIndex((b) => b.id === active.id);
+              const toIndex = colBlocks.findIndex((b) => b.id === over.id);
+              if (fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex) {
+                reorderInColumn(fromParent, fromCol, fromIndex, toIndex);
+              }
+            }
+            return;
+          }
+
+          const targetBlock = blocks.find((b) => b.id === toParent);
+          if (targetBlock?.type === "columns") {
+            const targetColBlocks = targetBlock.columns[toCol].blocks;
+            const targetIndex = targetColBlocks.findIndex((b) => b.id === over.id);
+            moveToColumn(String(active.id), toParent, toCol, targetIndex >= 0 ? targetIndex : undefined);
+          }
+          return;
+        }
+
+        // Dropped on a root block → move column child to root
+        const rootIndex = blocks.findIndex((b) => b.id === overId);
+        if (rootIndex >= 0) {
+          moveColumnToRoot(String(active.id), rootIndex);
+        }
+        return;
+      }
+
+      // ─── Case 3: Root block being dragged ─────────
+      if (active.id !== over.id) {
+        // Root → Column: drop onto a column zone
+        if (overData?.type === "column") {
+          moveRootToColumn(String(active.id), overData.parentId as string, overData.columnIndex as number);
+          return;
+        }
+
+        // Root → Root: reorder
+        if (!overData?.type || overData?.type === undefined) {
+          const oldIndex = blocks.findIndex((b) => b.id === active.id);
+          const newIndex = blocks.findIndex((b) => b.id === overId);
+          if (oldIndex >= 0 && newIndex >= 0) {
+            moveBlock(oldIndex, newIndex);
+          }
+        }
+      }
+    },
+    [blocks, addBlockWithBrand, moveBlock, moveToColumn, reorderInColumn, moveRootToColumn, moveColumnToRoot]
+  );
+
+  const handleDragOver = useCallback(
+    (event: DragOverEvent) => {
+      setDropTargetId(event.over ? String(event.over.id) : null);
+    },
+    []
+  );
+
+  const handleDragCancel = useCallback(() => {
+    setDragInfo(null);
+    setDropTargetId(null);
+  }, []);
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={pointerInsideOnly}
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragEnd={handleDragEnd}
+      onDragCancel={handleDragCancel}
+    >
+      <div className="flex h-full w-full overflow-hidden">
+        <BlockSidebar onAddBlock={(type) => addBlockWithBrand(type)} />
+        <EditorCanvas
+          blocks={blocks}
+          selectedBlockId={selectedBlockId}
+          dropTargetId={dragInfo ? dropTargetId : null}
+          onSelect={selectBlock}
+          onDuplicate={duplicateBlock}
+          onDelete={deleteBlock}
+          onUpdate={updateBlock}
+          onAddToColumn={(parentId, columnIndex, blockType) =>
+            addBlockWithBrand(blockType, undefined, parentId, columnIndex)
+          }
+        />
+        {/* Properties toggle button when collapsed */}
+        {!showProps && (
+          <button
+            onClick={() => setShowProps(true)}
+            className="flex h-full w-8 shrink-0 items-center justify-center border-l border-border bg-surface text-text-muted hover:bg-border-muted hover:text-text-primary"
+            title="Show properties"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+        )}
+        {showProps && (
+          <>
+            {/* Resize handle */}
+            <div
+              ref={resizeHandleRef}
+              onMouseDown={handleResizeMouseDown}
+              className="group flex h-full w-1 shrink-0 cursor-col-resize items-center justify-center hover:bg-border active:bg-accent"
+            >
+              <div className="h-8 w-0.5 rounded-full bg-transparent group-hover:bg-text-muted group-active:bg-accent" />
+            </div>
+            {/* Properties panel wrapper with dynamic width */}
+            <div
+              className="h-full shrink-0 overflow-hidden"
+              style={{ width: panelWidth }}
+            >
+              <PropertiesPanel
+                block={selectedBlock}
+                breadcrumb={selectedBlockPath}
+                onUpdate={(updates) => {
+                  if (selectedBlockId) updateBlock(selectedBlockId, updates);
+                }}
+                onClose={() => setShowProps(false)}
+              />
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Drag Overlay — visual preview that follows cursor */}
+      <DragOverlay dropAnimation={null}>
+        {dragInfo && (
+          <div className="flex items-center gap-2 rounded-lg border border-accent bg-white px-3 py-2 shadow-lg">
+            <div className="flex h-6 w-6 items-center justify-center rounded bg-accent-light">
+              <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+              </svg>
+            </div>
+            <span className="text-xs font-semibold text-text-primary capitalize">{dragInfo.label}</span>
+          </div>
+        )}
+      </DragOverlay>
+    </DndContext>
+  );
+}

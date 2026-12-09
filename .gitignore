@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+
+.env
+.env.local
+.env.*.local
+
+.vercel
+.DS_Store
+
+# Prisma
+prisma/*.db
+prisma/*.db-journal
+
+/src/generated/prisma

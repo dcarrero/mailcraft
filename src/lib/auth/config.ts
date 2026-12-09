@@ -1,0 +1,148 @@
+import type { NextAuthConfig } from "next-auth";
+import Google from "next-auth/providers/google";
+import GitHub from "next-auth/providers/github";
+import Credentials from "next-auth/providers/credentials";
+import { consumeRateLimits, envLimit, getClientIp } from "@/lib/rate-limit-db";
+import { sendEmail } from "@/lib/email/send";
+import { getSiteUrl } from "@/lib/site";
+
+function brandedMagicLinkHtml(url: string): string {
+  return `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /></head>
+<body style="margin:0;padding:0;background-color:#FAFAF8;font-family:Arial,sans-serif">
+  <table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 20px">
+    <tr>
+      <td align="center">
+        <table width="480" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:12px;border:1px solid #E5E5E3;overflow:hidden">
+          <tr>
+            <td style="padding:32px 40px 24px;text-align:center">
+              <div style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background-color:#E85D3A">
+                <span style="font-size:20px;color:#FFFFFF">&#9993;</span>
+              </div>
+              <h1 style="margin:16px 0 0;font-size:22px;font-weight:700;color:#1A1A1A">Sign in to MailCraft</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 40px 16px;text-align:center">
+              <p style="margin:0;font-size:15px;line-height:24px;color:#4B4B4B">
+                Click the button below to sign in to your account. This link expires in 24 hours.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:8px 40px 32px;text-align:center">
+              <a href="${url}" style="display:inline-block;padding:14px 32px;background-color:#E85D3A;color:#FFFFFF;font-size:16px;font-weight:700;text-decoration:none;border-radius:8px">
+                Sign in to MailCraft
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 40px 24px;text-align:center">
+              <p style="margin:0;font-size:12px;line-height:18px;color:#9CA3AF">
+                If you didn't request this, you can safely ignore this email.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 40px;border-top:1px solid #F0F0EE;text-align:center">
+              <p style="margin:0;font-size:11px;color:#9CA3AF">
+                <a href="${getSiteUrl()}" style="color:#E85D3A;text-decoration:none;font-weight:600">MailCraft</a> — Build beautiful emails, visually.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+/**
+ * The dev login lets anyone sign in as any email. It is only enabled when
+ * ENABLE_DEV_LOGIN=true AND the app is not a production build.
+ */
+export function isDevLoginEnabled(): boolean {
+  return process.env.NODE_ENV !== "production" && process.env.ENABLE_DEV_LOGIN === "true";
+}
+
+function getProviders() {
+  const providers = [];
+
+  // OAuth providers (only if configured)
+  if (process.env.AUTH_GOOGLE_ID) providers.push(Google);
+  if (process.env.AUTH_GITHUB_ID) providers.push(GitHub);
+
+  // Email provider with rate limiting + branded template
+  providers.push({
+    id: "email",
+    name: "Email",
+    type: "email" as const,
+    sendVerificationRequest: async ({
+      identifier,
+      url,
+      request,
+    }: {
+      identifier: string;
+      url: string;
+      request?: Request;
+    }) => {
+      // Rate limits, persisted in the database so they survive restarts.
+      // The global cap protects the email provider's daily quota.
+      const email = identifier.trim().toLowerCase();
+      const ip = getClientIp(request?.headers);
+      const MIN = 60 * 1000;
+      const DAY = 24 * 60 * MIN;
+      const exceeded = await consumeRateLimits([
+        { key: `magic:email:${email}`, max: 3, windowMs: 15 * MIN },
+        { key: `magic:email:${email}`, max: 10, windowMs: DAY },
+        { key: `magic:ip:${ip}`, max: 10, windowMs: 60 * MIN },
+        { key: `magic:ip:${ip}`, max: 30, windowMs: DAY },
+        { key: "magic:global", max: envLimit("MAGIC_LINK_DAILY_LIMIT", 80), windowMs: DAY },
+      ]);
+      if (exceeded) {
+        console.warn(`Magic link rate limit hit: ${exceeded.key.startsWith("magic:email:") ? "magic:email" : exceeded.key}`);
+        throw new Error("Too many sign-in attempts. Please try again later.");
+      }
+
+      // Send via best available method (SMTP > Resend > console)
+      await sendEmail({
+        to: identifier,
+        subject: "Sign in to MailCraft",
+        html: brandedMagicLinkHtml(url),
+      });
+    },
+  });
+
+  // Dev-only: instant login with any email (no magic link needed).
+  // Needs BOTH a non-production build and an explicit opt-in flag.
+  if (isDevLoginEnabled()) {
+    providers.push(
+      Credentials({
+        id: "dev-login",
+        name: "Dev Login",
+        credentials: {
+          email: { label: "Email", type: "email" },
+        },
+        authorize: async (credentials) => {
+          const email = credentials?.email as string;
+          if (!email) return null;
+          return { id: email, email, name: email.split("@")[0] };
+        },
+      })
+    );
+  }
+
+  return providers;
+}
+
+export const authConfig = {
+  providers: getProviders(),
+  session: { strategy: "jwt" },
+  pages: {
+    signIn: "/login",
+    verifyRequest: "/login/verify",
+  },
+} satisfies NextAuthConfig;

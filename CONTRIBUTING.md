@@ -1,0 +1,48 @@
+# Contributing to MailCraft
+
+Thanks for your interest in improving MailCraft. Bug reports, ideas and pull requests are welcome.
+
+## Before you start
+
+- For bugs and feature ideas, open an issue first so we can agree on the approach.
+- For security problems, follow [SECURITY.md](SECURITY.md) instead of opening an issue.
+- By contributing, you agree that your contribution is licensed under the [AGPL-3.0](LICENSE), like the rest of the project.
+
+## Local setup
+
+```bash
+npm install
+cp .env.example .env          # set DATABASE_URL and AUTH_SECRET
+echo 'ENABLE_DEV_LOGIN="true"' >> .env
+npx prisma migrate deploy
+npm run dev
+```
+
+Or run everything with `docker compose up --build` (app on port 8201).
+
+## Before opening a pull request
+
+```bash
+npm run lint
+npm run test
+npm run build
+```
+
+All three must pass. Add tests for new behaviour, especially anything that touches rendering, authentication or server actions.
+
+## Conventions
+
+- **Code, comments and UI text in English.**
+- TypeScript everywhere. Use absolute imports with `@/`.
+- Server Components by default; add `'use client'` only when needed.
+- Mutations go through **Server Actions**. Every action must check the session, check that the record belongs to the user and validate its input with the Zod schemas in `src/lib/validation`.
+- Components in PascalCase, utilities in camelCase.
+- If you change `prisma/schema.prisma`, include the migration (`npx prisma migrate dev --name short_description`).
+
+## Rendering rules
+
+Template code must **never** be executed on the server. Server-side rendering goes through `src/lib/rendering/safe-jsx-renderer.tsx`, which interprets static JSX without running it. Do not add `eval`, `new Function`, `vm` or similar to server code. If a new block type needs new markup, extend `documentToJsx` and, if required, the allowed elements in the safe renderer, and add tests in `src/lib/rendering/__tests__/`.
+
+## Commit messages
+
+Short summary in the imperative (`Add countdown block presets`), with a body explaining the why when it is not obvious.

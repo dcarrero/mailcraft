@@ -1,0 +1,302 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Auth ──────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  plan          Plan      @default(FREE)
+  stripeId      String?   @unique
+
+  // Organization (singleton per user for now, ready for Teams)
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+
+  templates  Template[]
+  folders    Folder[]
+  brandKits  BrandKit[]
+  apiKeys    ApiKey[]
+  exports    ExportLog[]
+
+  // Soft delete
+  deletedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // NextAuth relations
+  accounts Account[]
+  sessions Session[]
+
+  @@index([organizationId])
+}
+
+enum Plan {
+  FREE
+  PRO
+  TEAM
+}
+
+// ─── Organization (ready for Teams) ────────────
+
+model Organization {
+  id   String @id @default(cuid())
+  name String
+  slug String @unique
+
+  members User[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Templates ─────────────────────────────────
+
+model Template {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  slug        String
+
+  // Dual content: visual + code
+  visualJson Json?
+  codeJsx    String?
+  htmlOutput String?
+  textOutput String?
+
+  // Metadata
+  thumbnail String?
+  category  String?
+  tags      String[]
+  isPublic  Boolean @default(false)
+  isGallery Boolean @default(false)
+
+  // Relations
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId   String?
+  folder     Folder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  brandKitId String?
+  brandKit   BrandKit? @relation(fields: [brandKitId], references: [id], onDelete: SetNull)
+
+  versions TemplateVersion[]
+  exports  ExportLog[]
+
+  // Soft delete
+  deletedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // slug unique per user, not globally
+  @@unique([userId, slug])
+  @@index([userId])
+  @@index([category])
+  @@index([isGallery])
+}
+
+model TemplateVersion {
+  id         String  @id @default(cuid())
+  version    Int
+  visualJson Json?
+  codeJsx    String?
+  htmlOutput String?
+  changelog  String?
+
+  templateId String
+  template   Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([templateId, version])
+}
+
+// ─── Organization ──────────────────────────────
+
+model Folder {
+  id        String     @id @default(cuid())
+  name      String
+  color     String?
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  templates Template[]
+
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, name])
+}
+
+model BrandKit {
+  id             String  @id @default(cuid())
+  name           String
+  primaryColor   String?
+  secondaryColor String?
+  logoUrl        String?
+  fontFamily     String?
+  footerHtml     String?
+
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  templates Template[]
+
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Exports & Integrations ───────────────────
+
+model ExportLog {
+  id          String       @id @default(cuid())
+  destination ExportTarget
+  status      ExportStatus @default(PENDING)
+  metadata    Json?
+
+  templateId String
+  template   Template @relation(fields: [templateId], references: [id])
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([templateId])
+}
+
+enum ExportTarget {
+  HTML_DOWNLOAD
+  GMAIL_DRAFT
+  OUTLOOK
+  MAILCHIMP
+  SENDGRID
+  BREVO
+  RESEND
+  SMTP_TEST
+  API
+}
+
+enum ExportStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+// ─── Integration Credentials (AES-256-GCM encrypted) ─
+
+model IntegrationCredential {
+  id       String              @id @default(cuid())
+  provider IntegrationProvider
+  label    String?
+
+  // Encrypted with AES-256-GCM — never store plaintext
+  encryptedCredential String
+  iv                  String
+  authTag             String
+
+  userId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, provider])
+  @@index([userId])
+}
+
+enum IntegrationProvider {
+  GOOGLE
+  MICROSOFT
+  MAILCHIMP
+  SENDGRID
+  BREVO
+  RESEND
+  SMTP
+}
+
+// ─── API Keys (hashed) ───────────────────────────
+
+model ApiKey {
+  id       String    @id @default(cuid())
+  name     String
+  // Store hash only — show full key once at creation
+  keyHash  String    @unique
+  // Prefix for display: "mc_...xxxx"
+  prefix   String
+  lastUsed DateTime?
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ─── Stripe Webhook Idempotency ──────────────────
+
+model StripeEvent {
+  id          String   @id // Stripe event ID
+  type        String
+  processedAt DateTime @default(now())
+
+  @@index([type])
+}
+
+// ─── NextAuth (required tables) ──────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Rate limiting ─────────────────────────────
+
+// One row per counted action (magic link sent, test email...).
+// Persistent so limits survive restarts; old rows are pruned by the app.
+model RateLimitEvent {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}

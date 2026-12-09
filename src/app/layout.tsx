@@ -1,0 +1,120 @@
+import type { Metadata } from "next";
+import { Geist_Mono } from "next/font/google";
+import "./globals.css";
+import { getSiteUrl, REPO_URL } from "@/lib/site";
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "MailCraft — Open Source Email Template Builder",
+    template: "%s | MailCraft",
+  },
+  description: "Build beautiful email templates with a visual drag & drop editor. 30 block types, brand kit, 27 templates, React Email code. Free and open source.",
+  keywords: ["email template builder", "email editor", "drag and drop email", "react email", "html email", "newsletter builder", "email design", "free email builder"],
+  authors: [{ name: "Color Vivo Internet, SL", url: "https://colorvivo.com" }],
+  creator: "Color Vivo Internet, SL",
+  publisher: "MailCraft",
+  metadataBase: new URL(getSiteUrl()),
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: getSiteUrl(),
+    siteName: "MailCraft",
+    title: "MailCraft — Open Source Email Template Builder",
+    description: "Build beautiful email templates with a visual drag & drop editor. 30 block types, brand kit, 27 templates. Free and open source.",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "MailCraft — Email Template Builder" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MailCraft — Open Source Email Template Builder",
+    description: "Build beautiful email templates visually. 30 blocks, brand kit, React Email. Free.",
+    images: ["/og-image.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-video-preview": -1, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  icons: {
+    icon: "/favicon.svg",
+    apple: "/apple-touch-icon.png",
+  },
+};
+
+// Validated so the value can never break out of the inline script
+const GA_ID = /^G-[A-Z0-9]{4,20}$/.test(process.env.NEXT_PUBLIC_GA_ID ?? "")
+  ? process.env.NEXT_PUBLIC_GA_ID
+  : null;
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={`h-full ${geistMono.variable}`}>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "SoftwareApplication",
+              name: "MailCraft",
+              applicationCategory: "BusinessApplication",
+              operatingSystem: "Web",
+              url: getSiteUrl(),
+              description: "Free, open source email template builder with visual drag & drop editor. 30 block types, brand kit, 27 templates, React Email.",
+              codeRepository: REPO_URL,
+              license: "https://www.gnu.org/licenses/agpl-3.0.html",
+              offers: {
+                "@type": "Offer",
+                price: "0",
+                priceCurrency: "EUR",
+                description: "Free plan with up to 6 email templates",
+              },
+              author: {
+                "@type": "Organization",
+                name: "Color Vivo Internet, SL",
+                url: "https://colorvivo.com",
+                address: {
+                  "@type": "PostalAddress",
+                  streetAddress: "Calle Mesones 9",
+                  addressLocality: "Herencia",
+                  addressRegion: "Ciudad Real",
+                  postalCode: "13640",
+                  addressCountry: "ES",
+                },
+              },
+            }),
+          }}
+        />
+        {/* Google Analytics 4 — cookieless, only if NEXT_PUBLIC_GA_ID is set */}
+        {GA_ID && (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', '${GA_ID}', {
+                    client_storage: 'none',
+                    anonymize_ip: true
+                  });
+                `,
+              }}
+            />
+          </>
+        )}
+      </head>
+      <body className="noise-bg min-h-full">{children}</body>
+    </html>
+  );
+}

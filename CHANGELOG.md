@@ -1,0 +1,119 @@
+# Changelog
+
+All notable changes to MailCraft are documented here.
+
+## [0.9.0] — 2026-12-09
+
+First public open source release, under the GNU AGPL-3.0 license.
+
+### Security
+- **Server-side rendering no longer executes code.** Templates are rendered by a safe interpreter that parses the JSX and only understands static markup, literal values and plain objects. The old `/api/compile` endpoint ran user JSX with `new Function` without authentication; it now requires a session, is rate limited and only accepts the visual document
+- **Test emails** go only to the signed-in user's own address, with limits of 3 per minute and 20 per day, so they cannot be used to relay spam
+- **Persistent rate limits** for magic links (per email, per IP and a global daily cap) and for test emails, stored in PostgreSQL so they survive restarts
+- **Server-side validation** with Zod for every server action: template names, ids, visual documents and brand kits
+- **Free plan limit** enforced on the server, not only in the UI
+- **Ownership checks**: a template can only use the owner's brand kits; soft-deleted records can no longer be edited
+- **Dev login** requires `ENABLE_DEV_LOGIN=true` in addition to a non-production build
+- **Security headers**: CSP (`frame-ancestors`, `base-uri`, `object-src`, `form-action`), HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`
+- **Dependencies updated**: Next.js 16.5.1, Auth.js 5.0.0-beta.32, Nodemailer 10, Prisma 7.10, React Email 1.x
+
+### Changed
+- Gallery templates based on well-known brands now use generic fictional companies and logos
+- Code and Markdown blocks now render correctly
+- Google Analytics is optional and configured with `NEXT_PUBLIC_GA_ID`
+- New `RateLimitEvent` table (run `npx prisma migrate deploy`)
+- The public URL is no longer hardcoded: it comes from `NEXT_PUBLIC_SITE_URL` or `AUTH_URL`. `robots.txt` and `sitemap.xml` are generated from it
+- The email sender is configurable with `EMAIL_FROM`
+- Footer credits with links to the GitHub repository and Color Vivo
+- Legal notice, privacy, terms and cookie pages rewritten as generic templates filled in with `LEGAL_*` variables; they list only the providers the instance actually uses
+- Production `Dockerfile` ready for Easypanel, Coolify or Dokploy: standalone build, non-root user, migrations applied on start (`RUN_MIGRATIONS=false` to skip). The development image is now `Dockerfile.dev`
+- The database client is created lazily, so the app builds without a database
+- Lint passes with the new React Compiler rules; generated code is excluded
+- New optional variables: `ENABLE_DEV_LOGIN`, `MAGIC_LINK_DAILY_LIMIT`, `TEST_EMAIL_GLOBAL_DAILY_LIMIT`, `TRUSTED_IP_HEADER`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_SITE_URL`, `EMAIL_FROM`
+
+### Removed
+- Unused server-side code compiler and the legacy `saveTemplate` action
+- Internal planning, design and hosting documents
+
+### Project
+- Licensed under AGPL-3.0
+- New README in English and Spanish, `SECURITY.md` and `CONTRIBUTING.md`
+
+## [0.1.0] — 2026-03-27 (Beta)
+
+### Visual Editor
+- **30 block types**: Text, Heading, Link, List, Quote, Markdown, Code, Image, Button, Video, Card, Hero, Columns, Container, Table, Spacer, Divider, Header, Footer, Social, Menu, Signature, Countdown, Rating, Progress, Badge, Accordion, Map, Raw HTML, Preview
+- **Header block**: 12 layout presets (Logo Centered, Logo+Nav, Banner, Minimal Text, Logo+CTA, Two Row, Logo+Social, Full Image Banner, Gradient Hero, Left Aligned, Dark, Split)
+- **Footer block**: 10 layout presets (Minimal, Links Row, Social Links, Full Contact, Two Column, Newsletter, Dark, Centered Logo, App Badges, Three Column)
+- **Table block**: Synced columns with add/remove, per-column widths (%, px, auto), striped rows, header colors
+- **Drag & drop**: Sidebar to canvas, sidebar to columns, reorder root and within columns, cross-column moves, root to column and back
+- **Drag overlay**: Visual chip follows cursor showing block type
+- **Drop indicator**: Orange line with dots shows insertion point
+- **Drop safety**: Only inserts when cursor is inside the editor canvas
+- **Inline editing**: Double-click to edit text, heading, button, link — works in root and inside columns
+- **Block toolbar**: Drag handle, duplicate, delete on selection — compact version for column children
+- **Properties panel**: Collapsible with resize handle, breadcrumb for nested blocks
+- **Unit selector**: px/% dropdown on all dimension fields (Image, Button, Spacer, etc.)
+- **Image block**: Supports px, %, and auto dimensions
+- **Undo/redo**: Cmd+Z / Cmd+Shift+Z with 30-level history
+
+### Code Views
+- **5 tabs**: Visual, Preview, React JSX, HTML, Plain Text
+- **Preview tab**: Live iframe rendering of compiled HTML with auto-resize
+- **CodeMirror 6**: Replaced Monaco Editor (~2MB to ~200KB bundle)
+- **HTML pretty-print**: Indented output instead of minified
+- **Plain text**: Email-optimized format with heading underlines, button labels, HR separators
+- **Scroll**: All code views properly scrollable
+
+### Template Gallery
+- **27 templates**: 17 original + 10 adapted from react-email (Stripe, Koala, Linear, Notion, Dropbox, Vercel, GitHub, Apple, Stack Overflow, Yelp)
+- **Real brand logos**: Downloaded and optimized from react-email demo assets
+- **Pagination**: 9 per page with preserved filters
+- **Search + category filter**: Full-text search across name, description, tags
+- **Clone to account**: One-click clone from gallery to your templates
+- **Auto-resize preview**: iframe adapts to email content height
+
+### Brand Kit
+- **CRUD**: Create, edit, delete brand kits with colors, logo URL, font, footer HTML
+- **20 presets**: Startup Modern, Developer Dark, SaaS Purple, Corporate Blue, Finance Slate, Consulting Gray, Warm Commerce, Fashion Noir, Fresh Market, Nature Green, Ocean Teal, Desert Sand, Bold Pink, Electric Lime, Sunset Gradient, Minimal Mono, Luxury Gold, Paper White, Candy Pop, Sky Blue
+- **29 fonts**: System safe fonts + Google Fonts (Inter, Poppins, Montserrat, Playfair Display, Cormorant Garamond, JetBrains Mono, etc.)
+- **Live application**: Changing brand kit updates ALL blocks in the template (text colors, button colors, font family)
+- **Editor selector**: Dropdown with color swatches in the editor header
+
+### Templates Management
+- **Delete with confirmation**: Two-click delete (trash icon + "Delete?" confirm)
+- **Duplicate name validation**: Prevents creating templates with same name
+- **6 template limit**: Free plan allows 6 templates
+- **Last edited date**: Shown on template cards
+
+### Export
+- **Download HTML**: Pretty-printed, production-ready
+- **Download Plain Text**: Email-optimized format
+- **Send test email**: Via SMTP, Resend, or console log
+- **Branding**: "Powered by MailCraft.love" badge + HTML comment in all exports
+- **Fix**: Internal compile API uses correct Docker port
+
+### Authentication
+- **Magic link**: Via SMTP (Nodemailer), Resend API, or console (dev)
+- **OAuth**: Google and GitHub (when env vars configured)
+- **Dev login**: Instant login in development mode
+- **Rate limiting**: 3 magic links per email per 5 minutes (in memory)
+- **Branded email**: Custom HTML template for magic link emails
+- **Route protection**: Middleware-based, JWT sessions
+
+### Email System
+- **Unified module**: Priority chain SMTP > Resend > console
+- **Nodemailer**: Supports any SMTP server (Gmail, self-hosted, etc.)
+- **Zero cost**: Works with free SMTP, no paid service required
+
+### Pages
+- **Landing** (`/`): Hero, features grid, how it works, template previews, CTA
+- **Dashboard** (`/dashboard`): Welcome message, 4 stat cards, recent templates, quick actions
+- **Settings** (`/settings`): Edit name, view email/plan/member since
+- **Privacy** (`/privacy`): Placeholder legal text for beta
+- **Terms** (`/terms`): Placeholder legal text for beta
+
+### Infrastructure
+- **Logo**: "MailCraft.love" with accent color in sidebar, landing, footer
+- **Docker Compose**: PostgreSQL 16 + Next.js app, fully functional
+- **Dockerfile**: Fixed for nodemailer peer deps

@@ -1,0 +1,44 @@
+# Local development only. Do not expose this setup to the internet:
+# it runs `next dev` with the instant dev login enabled.
+# Secrets come from your local .env (POSTGRES_PASSWORD, AUTH_SECRET).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: mailcraft-db
+    environment:
+      POSTGRES_USER: mailcraft
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: mailcraft
+    ports:
+      - "54320:5432"
+    volumes:
+      - mailcraft_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mailcraft"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: mailcraft-app
+    ports:
+      - "8201:3000"
+    environment:
+      DATABASE_URL: "postgresql://mailcraft:${POSTGRES_PASSWORD}@db:5432/mailcraft"
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+      AUTH_URL: "http://localhost:8201"
+      AUTH_TRUST_HOST: "true"
+      ENABLE_DEV_LOGIN: "true"
+    volumes:
+      - ./src:/app/src
+      - ./prisma:/app/prisma
+      - ./public:/app/public
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mailcraft_pgdata:
