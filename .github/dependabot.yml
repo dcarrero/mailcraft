@@ -9,7 +9,7 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Types follow the minimum supported Node.js version (22, see "engines")
+      # Types follow the minimum supported Node.js version (24, see "engines")
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
       # TypeScript 7 is not supported by eslint-config-next yet

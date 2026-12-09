@@ -6,7 +6,7 @@
 
 [Changelog](CHANGELOG.md) · [Seguridad](SECURITY.md) · [Contribuir](CONTRIBUTING.md) · [English](README.md)
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-0.10.0-B8401F) ![Licencia: AGPL-3.0](https://img.shields.io/badge/licencia-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0.0-B8401F) ![Licencia: AGPL-3.0](https://img.shields.io/badge/licencia-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 
 </div>
 
@@ -59,7 +59,7 @@ MailCraft sirve para diseñar emails HTML responsive sin escribir código. Monta
 
 ## Puesta en marcha
 
-Necesitas **Node.js 22 o superior** y una base de datos **PostgreSQL**.
+Necesitas **Node.js 24 o superior** y una base de datos **PostgreSQL**.
 
 ```bash
 git clone https://github.com/dcarrero/mailcraft.git

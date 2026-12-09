@@ -68,7 +68,6 @@ describe("attack vectors: markup injection renders inert", () => {
       expect(lower).not.toMatch(/\son[a-z]+\s*=/);
       for (const [, url] of lower.matchAll(/(?:href|src)\s*=\s*"([^"]*)"/g)) {
         // what the browser will read: no tabs, newlines or control characters
-        // eslint-disable-next-line no-control-regex
         const plain = url.replace(/&#x?[0-9a-f]+;/g, "").replace(/[\u0000-\u0020]+/g, "");
         expect(plain).not.toMatch(/^(javascript|vbscript|data):/);
       }

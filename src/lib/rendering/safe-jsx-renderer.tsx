@@ -96,7 +96,6 @@ const DANGEROUS_SCHEME = /^(javascript|vbscript|livescript|data:(?!image\/(png|j
  * Compare the scheme the way the browser will read it.
  */
 export function isDangerousUrl(value: string): boolean {
-  // eslint-disable-next-line no-control-regex
   return DANGEROUS_SCHEME.test(value.replace(/[\u0000-\u0020\u007F-\u009F]+/g, ""));
 }
 

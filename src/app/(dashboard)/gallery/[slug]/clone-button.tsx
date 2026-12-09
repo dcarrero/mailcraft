@@ -7,10 +7,9 @@ import { useT } from "@/lib/i18n/client";
 
 interface CloneButtonProps {
   slug: string;
-  name: string;
 }
 
-export function CloneButton({ slug, name }: CloneButtonProps) {
+export function CloneButton({ slug }: CloneButtonProps) {
   const t = useT();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

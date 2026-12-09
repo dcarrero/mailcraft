@@ -1,6 +1,6 @@
 {
   "name": "mailcraft",
-  "version": "0.10.0",
+  "version": "1.0.0",
   "description": "Open source email template builder with a visual drag & drop editor, powered by React Email.",
   "license": "AGPL-3.0-only",
   "author": "David Carrero F-B (https://colorvivo.com)",
@@ -13,7 +13,7 @@
     "url": "https://github.com/dcarrero/mailcraft/issues"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "private": true,
   "type": "module",
@@ -56,17 +56,17 @@
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^22.20.7",
+    "@types/node": "^24.19.4",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^9",
+    "eslint": "^10.16.0",
     "eslint-config-next": "16.5.1",
     "prisma": "^7.10.1",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4",
-    "typescript": "^5",
+    "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
   "overrides": {

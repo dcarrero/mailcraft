@@ -115,7 +115,7 @@ export default async function TemplatePreviewPage({
 
         {/* Actions */}
         <div className="mt-auto flex flex-col gap-2">
-          <CloneButton slug={metadata.slug} name={metadata.name} />
+          <CloneButton slug={metadata.slug} />
           <a
             href={`${REPO_URL}/blob/main/src/lib/templates/gallery/${metadata.slug}.tsx`}
             target="_blank"

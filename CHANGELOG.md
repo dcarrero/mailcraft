@@ -2,6 +2,17 @@
 
 All notable changes to MailCraft are documented here.
 
+## [1.0.0] — 2026-12-09
+
+First stable release: the editor, gallery, brand kits, export, sign-in, the Spanish interface and the self-hosting setup (Docker, migrations) are complete, covered by unit, security and end-to-end tests, and checked on every push by CI and CodeQL.
+
+### Changed
+- **Node.js 24 or newer is required** (was 22). The Docker image runs on Node.js 26; CI tests the minimum version (24) and the end-to-end tests run on 26
+- TypeScript 6, ESLint 10 and Node.js 24 types. TypeScript 7 is not used yet because the Next.js lint rules do not support it
+
+### Removed
+- Unused code reported by the new linter (an unused prop of the gallery "Use this template" button and an unused editor action) and two lint directives that are no longer needed
+
 ## [0.10.0] — 2026-12-09
 
 ### Added

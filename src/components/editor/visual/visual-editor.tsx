@@ -83,7 +83,6 @@ export function VisualEditor({
     moveRootToColumn,
     moveColumnToRoot,
     updateBlock,
-    updateSettings,
     applyBrandKit,
     deleteBlock,
     duplicateBlock,
