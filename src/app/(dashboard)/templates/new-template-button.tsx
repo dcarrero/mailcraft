@@ -6,9 +6,11 @@ import { createTemplate } from "@/lib/templates/save-action";
 
 interface NewTemplateButtonProps {
   disabled: boolean;
+  /** Shown next to the disabled button, e.g. the plan limit. */
+  disabledReason?: string;
 }
 
-export function NewTemplateButton({ disabled }: NewTemplateButtonProps) {
+export function NewTemplateButton({ disabled, disabledReason }: NewTemplateButtonProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -21,25 +23,35 @@ export function NewTemplateButton({ disabled }: NewTemplateButtonProps) {
 
     setLoading(true);
     setError(null);
-    const result = await createTemplate(name.trim());
-    if (result.error) {
-      setError(result.error);
+    try {
+      const result = await createTemplate(name.trim());
+      if (result.error) {
+        setError(result.error);
+        setLoading(false);
+      } else if (result.templateId) {
+        router.push(`/templates/${result.templateId}/edit`);
+      }
+    } catch {
+      setError("Could not create the template. Your session may have expired: reload the page and sign in again.");
       setLoading(false);
-    } else if (result.templateId) {
-      router.push(`/templates/${result.templateId}/edit`);
     }
   }
 
   if (disabled) {
     return (
-      <button
-        disabled
-        className="flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-accent px-4 py-2 text-sm font-semibold text-text-inverse opacity-50"
-        title="Upgrade to Pro for unlimited templates"
-      >
-        <PlusIcon />
-        New template
-      </button>
+      <div className="flex flex-col items-end gap-1">
+        <button
+          disabled
+          aria-describedby="new-template-limit"
+          className="flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-accent px-4 py-2 text-sm font-semibold text-text-inverse opacity-50"
+        >
+          <PlusIcon />
+          New template
+        </button>
+        {disabledReason && (
+          <p id="new-template-limit" className="text-xs text-text-muted">{disabledReason}</p>
+        )}
+      </div>
     );
   }
 
@@ -69,7 +81,7 @@ export function NewTemplateButton({ disabled }: NewTemplateButtonProps) {
                 className="w-full rounded-[var(--radius-sm)] border border-border px-3 py-2.5 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent"
               />
               {error && (
-                <p className="text-xs text-error">{error}</p>
+                <p role="alert" className="text-xs text-error">{error}</p>
               )}
               <div className="flex justify-end gap-2">
                 <button

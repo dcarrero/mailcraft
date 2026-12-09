@@ -2,6 +2,22 @@
 
 All notable changes to MailCraft are documented here.
 
+## [0.9.2] — 2026-12-09
+
+Bug fixes found in a usability review.
+
+### Fixed
+- **Blocks deleted by accident**: Backspace/Delete only removes the selected block when the focus is on the canvas, not on a dropdown, a button, another tab (Preview, HTML…) or an open dialog. Undo/redo no longer hijack the native undo inside text fields; Ctrl+Y also redoes
+- **Lost changes**: pending changes are saved when leaving the editor, the browser asks before closing a tab with unsaved changes, and Export saves first so it never exports an older version
+- **Silent errors**: saving, creating, deleting and cloning templates, brand kits, profile and brand kit selection now show what went wrong (including an expired session) instead of hanging on "Creating…" or doing nothing. Save errors show the reason and a Retry button; preview errors are shown above the preview
+- **Sign in**: the form shows an error when the link could not be sent instead of always saying "check your email"; errors from expired links are explained; the page you were going to (`callbackUrl`) is kept; outdated beta texts removed; the email field has a label. The page is rendered per request, so OAuth buttons follow the runtime configuration
+- **Social image**: `/opengraph-image` returned 500 and still showed an old domain; it now renders. Broken links to `/og-image.png` and `/apple-touch-icon.png` replaced by a generated Apple icon
+- **Hydration error** on the templates list (dates are now shown in the visitor's time zone)
+- **Gallery**: "View code" pointed to a missing page; it now opens the template source on GitHub. "Browse templates" on the home page goes to the public gallery, and visitors see a "Sign in" button. Cloning without a session takes you to sign in
+- **Plan limit**: the reason is shown next to the disabled "New template" button
+- The empty **API Keys** page was removed from the navigation
+- Branded **404 page**
+
 ## [0.9.1] — 2026-12-09
 
 Security release. Fixes the issues found in an audit of 0.9.0. Upgrading is recommended for any public instance.

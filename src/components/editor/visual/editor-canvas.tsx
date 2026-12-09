@@ -34,6 +34,7 @@ export function EditorCanvas({
 }: EditorCanvasProps) {
   return (
     <div
+      data-editor-canvas
       className="min-w-0 flex-1 overflow-y-auto bg-[#F0F0EE] p-8"
       onClick={(e) => {
         if (e.target === e.currentTarget) onSelect(null);

@@ -3,17 +3,40 @@
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 
-export function LoginForm({ showDevLogin = false, showGoogle = false, showGithub = false }: { showDevLogin?: boolean; showGoogle?: boolean; showGithub?: boolean }) {
+const SEND_FAILED =
+  "We couldn't send the sign-in link. If you asked for several links in a row, wait a few minutes and try again.";
+
+export function LoginForm({
+  showDevLogin = false,
+  showGoogle = false,
+  showGithub = false,
+  callbackUrl = "/dashboard",
+  initialError = null,
+}: {
+  showDevLogin?: boolean;
+  showGoogle?: boolean;
+  showGithub?: boolean;
+  callbackUrl?: string;
+  initialError?: string | null;
+}) {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(initialError);
 
   async function handleMagicLink(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    await signIn("email", { email, callbackUrl: "/dashboard" });
-    setSent(true);
-    setLoading(false);
+    setError(null);
+    try {
+      const result = await signIn("email", { email, redirect: false, callbackUrl });
+      if (result?.error) setError(SEND_FAILED);
+      else setSent(true);
+    } catch {
+      setError(SEND_FAILED);
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleDevLogin(e: React.FormEvent) {
@@ -21,7 +44,7 @@ export function LoginForm({ showDevLogin = false, showGoogle = false, showGithub
     setLoading(true);
     await signIn("dev-login", {
       email: email || "dev@example.com",
-      callbackUrl: "/dashboard",
+      callbackUrl,
     });
     setLoading(false);
   }
@@ -34,7 +57,7 @@ export function LoginForm({ showDevLogin = false, showGoogle = false, showGithub
           <div className="space-y-2">
             {showGoogle && (
               <button
-                onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+                onClick={() => signIn("google", { callbackUrl })}
                 className="flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-border px-4 py-2.5 text-sm font-medium text-text-primary transition-colors duration-100 hover:bg-border-muted"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24">
@@ -48,7 +71,7 @@ export function LoginForm({ showDevLogin = false, showGoogle = false, showGithub
             )}
             {showGithub && (
               <button
-                onClick={() => signIn("github", { callbackUrl: "/dashboard" })}
+                onClick={() => signIn("github", { callbackUrl })}
                 className="flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-border px-4 py-2.5 text-sm font-medium text-text-primary transition-colors duration-100 hover:bg-border-muted"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
@@ -68,18 +91,33 @@ export function LoginForm({ showDevLogin = false, showGoogle = false, showGithub
 
       {/* Magic link */}
       {sent ? (
-        <div className="space-y-3 text-center">
+        <div role="status" className="space-y-3 text-center">
           <p className="text-sm text-text-secondary">
-            Check your email for a sign-in link.
+            Check your email: we sent a sign-in link to <strong className="text-text-primary">{email}</strong>.
           </p>
           <p className="text-xs text-text-muted">
             It may take a minute. Check your spam folder if you don&apos;t see it.
           </p>
+          <button
+            type="button"
+            onClick={() => setSent(false)}
+            className="text-xs font-medium text-accent hover:underline"
+          >
+            Use a different email
+          </button>
         </div>
       ) : (
-        <form onSubmit={handleMagicLink} className="space-y-3">
+        <form onSubmit={handleMagicLink} className="space-y-3" noValidate={false}>
+          <label htmlFor="login-email" className="block text-xs font-medium text-text-secondary">
+            Email address
+          </label>
           <input
+            id="login-email"
+            name="email"
             type="email"
+            autoComplete="email"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "login-error" : undefined}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
@@ -93,8 +131,13 @@ export function LoginForm({ showDevLogin = false, showGoogle = false, showGithub
           >
             {loading ? "Sending..." : "Send magic link"}
           </button>
-          <p className="mt-2 text-center text-[10px] leading-relaxed text-text-muted">
-            *Magic link sign-ins are limited to 100 per day during open beta. If you don&apos;t receive the email, try again tomorrow or use GitHub login instead.
+          {error && (
+            <p id="login-error" role="alert" className="text-xs text-error">
+              {error}
+            </p>
+          )}
+          <p className="mt-2 text-center text-xs leading-relaxed text-text-muted">
+            We&apos;ll email you a link to sign in. No password needed.
           </p>
         </form>
       )}
@@ -111,7 +154,7 @@ export function LoginForm({ showDevLogin = false, showGoogle = false, showGithub
               Dev login (skip email)
             </button>
             <p className="mt-1.5 text-center text-[11px] text-text-muted">
-              Development only — logs in instantly as dev@example.com
+              Development only: signs in instantly with the email above (or dev@example.com)
             </p>
           </form>
         </div>

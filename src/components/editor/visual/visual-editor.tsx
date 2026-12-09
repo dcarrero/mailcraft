@@ -40,12 +40,23 @@ interface VisualEditorProps {
   initialDocument: EmailDocument;
   onDocumentChange: (doc: EmailDocument) => void;
   brandKit?: BrandKitColors | null;
+  /** False while another tab or a dialog is shown: keyboard shortcuts are off. */
+  active?: boolean;
+}
+
+/** Text fields and code editors keep their native keys (undo, delete). */
+function isEditableTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    !!target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], .cm-editor')
+  );
 }
 
 export function VisualEditor({
   initialDocument,
   onDocumentChange,
   brandKit,
+  active = true,
 }: VisualEditorProps) {
   const [showProps, setShowProps] = useState(true);
   const [panelWidth, setPanelWidth] = useState(240);
@@ -129,26 +140,36 @@ export function VisualEditor({
   }, [doc, onDocumentChange]);
 
   useEffect(() => {
+    if (!active) return;
     function handleKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key === "z") {
+      if (e.defaultPrevented || isEditableTarget(e.target)) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && (e.key === "z" || e.key === "Z")) {
         e.preventDefault();
         if (e.shiftKey) redo();
         else undo();
+        return;
       }
-      if (e.key === "Delete" || e.key === "Backspace") {
-        if (
-          selectedBlockId &&
-          !(e.target instanceof HTMLInputElement) &&
-          !(e.target instanceof HTMLTextAreaElement)
-        ) {
-          e.preventDefault();
-          deleteBlock(selectedBlockId);
-        }
+      if (mod && (e.key === "y" || e.key === "Y")) {
+        e.preventDefault();
+        redo();
+        return;
+      }
+      if ((e.key === "Delete" || e.key === "Backspace") && selectedBlockId) {
+        // Only when the focus is on the page itself or inside the canvas,
+        // never on a button, link or control elsewhere
+        const target = e.target as Element | null;
+        const onCanvas =
+          target === document.body || !!target?.closest?.("[data-editor-canvas]");
+        if (!onCanvas) return;
+        e.preventDefault();
+        deleteBlock(selectedBlockId);
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedBlockId, deleteBlock, undo, redo]);
+  }, [active, selectedBlockId, deleteBlock, undo, redo]);
 
   // --- Resize handle logic ---
   const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {

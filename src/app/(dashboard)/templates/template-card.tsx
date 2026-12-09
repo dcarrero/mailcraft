@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { LocalDateTime } from "@/components/ui/local-date-time";
 import { useRouter } from "next/navigation";
 import { deleteTemplate } from "@/lib/templates/save-action";
 
@@ -16,6 +17,7 @@ interface TemplateCardProps {
 export function TemplateCard({ id, name, category, description, updatedAt }: TemplateCardProps) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
   async function handleDelete(e: React.MouseEvent) {
@@ -26,9 +28,13 @@ export function TemplateCard({ id, name, category, description, updatedAt }: Tem
       return;
     }
     setDeleting(true);
-    const result = await deleteTemplate(id);
-    if (!result.error) {
-      router.refresh();
+    setError(null);
+    try {
+      const result = await deleteTemplate(id);
+      if (result.error) setError(result.error);
+      else router.refresh();
+    } catch {
+      setError("Could not delete. Your session may have expired: reload the page.");
     }
     setDeleting(false);
     setConfirming(false);
@@ -83,18 +89,16 @@ export function TemplateCard({ id, name, category, description, updatedAt }: Tem
         </div>
       </div>
 
+      {error && (
+        <p role="alert" className="relative z-10 text-xs text-error">{error}</p>
+      )}
+
       {description && (
         <p className="relative z-10 line-clamp-2 text-[13px] text-text-muted">{description}</p>
       )}
 
       <p className="relative z-10 mt-auto text-xs text-text-muted">
-        Updated{" "}
-        {new Intl.DateTimeFormat("en", {
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        }).format(updatedAt)}
+        Updated <LocalDateTime value={updatedAt} />
       </p>
     </div>
   );

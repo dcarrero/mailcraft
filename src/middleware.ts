@@ -16,8 +16,7 @@ const { auth } = NextAuth({
         pathname.startsWith("/templates") ||
         pathname.startsWith("/settings") ||
         pathname.startsWith("/brand-kit") ||
-        pathname.startsWith("/exports") ||
-        pathname.startsWith("/api-keys");
+        pathname.startsWith("/exports");
 
       if (isProtected && !isLoggedIn) {
         return false; // redirects to signIn page

@@ -1,6 +1,10 @@
+import Link from "next/link";
+
+export const metadata = { title: "Check your email" };
+
 export default function VerifyPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent-light">
           <svg
@@ -24,7 +28,11 @@ export default function VerifyPage() {
         <p className="mt-2 text-sm text-text-secondary">
           We sent you a sign-in link. Click the link in your email to continue.
         </p>
+        <p className="mt-4 text-xs text-text-muted">
+          Nothing arrived? Check your spam folder or{" "}
+          <Link href="/login" className="font-medium text-accent hover:underline">try again</Link>.
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

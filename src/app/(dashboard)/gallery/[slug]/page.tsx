@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { render } from "@react-email/render";
 import Link from "next/link";
+import { REPO_URL } from "@/lib/site";
 import { getGalleryTemplateBySlug } from "@/lib/templates/loader";
 import { CATEGORY_COLORS } from "@/lib/templates/types";
 import { PreviewPanel } from "./preview-panel";
@@ -107,8 +108,10 @@ export default async function TemplatePreviewPage({
         {/* Actions */}
         <div className="mt-auto flex flex-col gap-2">
           <CloneButton slug={metadata.slug} name={metadata.name} />
-          <Link
-            href={`/gallery/${metadata.slug}/code`}
+          <a
+            href={`${REPO_URL}/blob/main/src/lib/templates/gallery/${metadata.slug}.tsx`}
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-border py-3 text-sm font-medium text-text-secondary transition-colors hover:bg-border-muted hover:text-text-primary"
           >
             <svg
@@ -121,8 +124,8 @@ export default async function TemplatePreviewPage({
               <polyline points="16 18 22 12 16 6" />
               <polyline points="8 6 2 12 8 18" />
             </svg>
-            View code
-          </Link>
+            View code on GitHub
+          </a>
         </div>
       </div>
     </div>

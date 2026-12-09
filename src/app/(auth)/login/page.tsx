@@ -1,9 +1,44 @@
+import Link from "next/link";
+import { connection } from "next/server";
 import { LoginForm } from "./login-form";
 import { isDevLoginEnabled } from "@/lib/auth/config";
 
-export default function LoginPage() {
+export const metadata = { title: "Sign in" };
+
+const ERRORS: Record<string, string> = {
+  Verification: "That sign-in link has expired or was already used. Ask for a new one.",
+  OAuthAccountNotLinked: "This email is already linked to another sign-in method. Use the one you used before.",
+  AccessDenied: "Access was denied. Try again or use another sign-in method.",
+};
+const DEFAULT_ERROR = "Something went wrong while signing in. Please try again in a few minutes.";
+
+/** Only same-site paths, never "//host" or absolute URLs. */
+function safeCallback(value: string | undefined): string {
+  if (!value) return "/dashboard";
+  try {
+    const url = new URL(value, "http://local");
+    if (url.origin !== "http://local") {
+      // Absolute URL to this site (as the middleware sends it): keep the path
+      return url.pathname.startsWith("//") ? "/dashboard" : url.pathname + url.search;
+    }
+    return value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard";
+  } catch {
+    return "/dashboard";
+  }
+}
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; callbackUrl?: string }>;
+}) {
+  // Rendered per request: OAuth buttons depend on runtime environment variables
+  await connection();
+  const { error, callbackUrl } = await searchParams;
+  const initialError = error ? (ERRORS[error] ?? DEFAULT_ERROR) : null;
+
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="mb-8 text-center">
@@ -25,20 +60,27 @@ export default function LoginPage() {
               />
             </svg>
           </div>
-          <h1 className="font-display text-[1.75rem] text-text-primary">
-            MailCraft
-          </h1>
-          <p className="mt-1 text-sm text-text-secondary">
-            Sign in to your account
+          <p className="font-display text-[1.75rem] text-text-primary">
+            <Link href="/">MailCraft</Link>
           </p>
+          <h1 className="mt-1 text-sm text-text-secondary">
+            Sign in to your account
+          </h1>
         </div>
 
         <LoginForm
           showDevLogin={isDevLoginEnabled()}
           showGoogle={!!process.env.AUTH_GOOGLE_ID}
           showGithub={!!process.env.AUTH_GITHUB_ID}
+          callbackUrl={safeCallback(callbackUrl)}
+          initialError={initialError}
         />
+        <p className="mt-6 text-center text-xs text-text-muted">
+          By signing in you accept the{" "}
+          <Link href="/terms" className="underline hover:text-text-secondary">Terms</Link> and the{" "}
+          <Link href="/privacy" className="underline hover:text-text-secondary">Privacy Policy</Link>.
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

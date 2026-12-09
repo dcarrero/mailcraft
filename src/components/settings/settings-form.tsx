@@ -29,11 +29,15 @@ export function SettingsForm({ user }: SettingsFormProps) {
   function handleSave() {
     setFeedback(null);
     startTransition(async () => {
-      const result = await updateProfile(name);
-      if (result.error) {
-        setFeedback({ type: "error", message: result.error });
-      } else {
-        setFeedback({ type: "success", message: "Profile updated successfully." });
+      try {
+        const result = await updateProfile(name);
+        if (result.error) {
+          setFeedback({ type: "error", message: result.error });
+        } else {
+          setFeedback({ type: "success", message: "Profile updated successfully." });
+        }
+      } catch {
+        setFeedback({ type: "error", message: "Could not save. Your session may have expired: reload the page." });
       }
     });
   }
@@ -103,6 +107,7 @@ export function SettingsForm({ user }: SettingsFormProps) {
 
             {feedback && (
               <span
+                role={feedback.type === "error" ? "alert" : "status"}
                 className={`text-sm ${
                   feedback.type === "success"
                     ? "text-success"

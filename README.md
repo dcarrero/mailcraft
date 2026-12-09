@@ -6,7 +6,7 @@
 
 [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Español](README.es.md)
 
-![Version](https://img.shields.io/badge/version-0.9.1-E85D3A) ![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Version](https://img.shields.io/badge/version-0.9.2-E85D3A) ![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 
 </div>
 

@@ -65,7 +65,7 @@ export default function LandingPage() {
               Start building — it&apos;s free
             </Link>
             <Link
-              href="/login"
+              href="/gallery"
               className="rounded-full border border-border px-7 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-border-muted"
             >
               Browse templates
@@ -199,7 +199,7 @@ export default function LandingPage() {
                 </svg>
               </div>
               <h3 className="text-[15px] font-semibold text-text-primary">
-                27+ Templates
+                27 Templates
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-text-muted">
                 Gallery of professionally designed templates. Pick one and make it yours.
@@ -281,7 +281,7 @@ export default function LandingPage() {
                 Pick a template or start blank
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
-                Choose from 27+ professionally designed templates or begin with an empty canvas.
+                Choose from 27 professionally designed templates or begin with an empty canvas.
               </p>
             </div>
             <div className="relative pl-12">
@@ -323,7 +323,7 @@ export default function LandingPage() {
               </h2>
             </div>
             <Link
-              href="/login"
+              href="/gallery"
               className="text-sm font-medium text-accent transition-colors hover:text-accent-hover"
             >
               View all templates &rarr;
@@ -402,7 +402,7 @@ export default function LandingPage() {
               What&apos;s coming next
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-text-secondary">
-              MailCraft is in open beta. Here&apos;s what we&apos;re building next.
+              MailCraft is open source. Here&apos;s what&apos;s planned next.
             </p>
           </div>
 
@@ -418,7 +418,7 @@ export default function LandingPage() {
                 <li>30 block types</li>
                 <li>Drag &amp; drop everywhere</li>
                 <li>Brand Kit with presets</li>
-                <li>27+ template gallery</li>
+                <li>27-template gallery</li>
                 <li>HTML &amp; text export</li>
                 <li>Test email sending</li>
               </ul>

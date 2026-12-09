@@ -27,13 +27,11 @@ export const metadata: Metadata = {
     siteName: "MailCraft",
     title: "MailCraft — Open Source Email Template Builder",
     description: "Build beautiful email templates with a visual drag & drop editor. 30 block types, brand kit, 27 templates. Free and open source.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "MailCraft — Email Template Builder" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "MailCraft — Open Source Email Template Builder",
     description: "Build beautiful email templates visually. 30 blocks, brand kit, React Email. Free.",
-    images: ["/og-image.png"],
   },
   robots: {
     index: true,
@@ -42,7 +40,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/favicon.svg",
-    apple: "/apple-touch-icon.png",
+    apple: "/apple-icon",
   },
 };
 

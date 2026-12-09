@@ -91,16 +91,30 @@ export function BrandKitList({ initialKits }: BrandKitListProps) {
   const [showForm, setShowForm] = useState(false);
 
   const [cloning, setCloning] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  /** Run a server action and surface its error instead of failing silently. */
+  async function run<T extends { error?: string }>(action: () => Promise<T>): Promise<T | null> {
+    setActionError(null);
+    try {
+      const result = await action();
+      if (result.error) setActionError(result.error);
+      return result;
+    } catch {
+      setActionError("Something went wrong. Your session may have expired: reload the page.");
+      return null;
+    }
+  }
 
   async function clonePreset(preset: PresetKit) {
     setCloning(preset.name);
-    const result = await createBrandKit({
+    const result = await run(() => createBrandKit({
       name: preset.name,
       primaryColor: preset.primaryColor,
       secondaryColor: preset.secondaryColor,
       fontFamily: preset.fontFamily,
-    });
-    if (!result.error && result.id) {
+    }));
+    if (result && !result.error && result.id) {
       setKits((prev) => [{
         id: result.id!,
         name: preset.name,
@@ -118,6 +132,11 @@ export function BrandKitList({ initialKits }: BrandKitListProps) {
 
   return (
     <div className="flex flex-col gap-8">
+      {actionError && (
+        <p role="alert" className="rounded-[var(--radius-sm)] bg-error-light px-3 py-2 text-sm text-error">
+          {actionError}
+        </p>
+      )}
       {/* Preset templates */}
       {kits.length === 0 && !showForm && (
         <>
@@ -174,8 +193,8 @@ export function BrandKitList({ initialKits }: BrandKitListProps) {
               key={kit.id}
               initial={kit}
               onSave={async (data) => {
-                const result = await updateBrandKit(kit.id, data);
-                if (!result.error) {
+                const result = await run(() => updateBrandKit(kit.id, data));
+                if (result && !result.error) {
                   setKits((prev) => prev.map((k) => k.id === kit.id ? { ...k, ...data } : k));
                   setEditingId(null);
                 }
@@ -188,8 +207,8 @@ export function BrandKitList({ initialKits }: BrandKitListProps) {
               kit={kit}
               onEdit={() => setEditingId(kit.id)}
               onDelete={async () => {
-                const result = await deleteBrandKit(kit.id);
-                if (!result.error) {
+                const result = await run(() => deleteBrandKit(kit.id));
+                if (result && !result.error) {
                   setKits((prev) => prev.filter((k) => k.id !== kit.id));
                 }
               }}
@@ -201,8 +220,8 @@ export function BrandKitList({ initialKits }: BrandKitListProps) {
         {showForm && (
           <BrandKitForm
             onSave={async (data) => {
-              const result = await createBrandKit(data);
-              if (!result.error && result.id) {
+              const result = await run(() => createBrandKit(data));
+              if (result && !result.error && result.id) {
                 setKits((prev) => [{
                   id: result.id!,
                   ...data,

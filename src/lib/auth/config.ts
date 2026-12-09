@@ -153,5 +153,6 @@ export const authConfig = {
   pages: {
     signIn: "/login",
     verifyRequest: "/login/verify",
+    error: "/login",
   },
 } satisfies NextAuthConfig;

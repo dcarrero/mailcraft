@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useCallback, useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { saveVisualTemplate } from "@/lib/templates/save-action";
@@ -56,6 +57,8 @@ export function TemplateEditor({
   const [centerTab, setCenterTab] = useState<CenterTab>("visual");
   const [exportOpen, setExportOpen] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"saved" | "unsaved" | "saving" | "error">("saved");
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [compileError, setCompileError] = useState<string | null>(null);
 
   // Output state
   const [jsx, setJsx] = useState(() => (initialVisualJson ? documentToJsx(initialVisualJson) : ""));
@@ -76,12 +79,19 @@ export function TemplateEditor({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ document: doc }),
       });
-      const data = await res.json();
-      if (data.html) {
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        setCompileError("Your session has expired. Sign in again to keep working.");
+      } else if (data.html) {
         setHtml(data.html);
         setText(generatePlainText(data.html));
+        setCompileError(null);
+      } else {
+        setCompileError(data.error ?? "The preview could not be updated.");
       }
-    } catch { /* non-fatal */ }
+    } catch {
+      setCompileError("The preview could not be updated. Check your connection.");
+    }
     finally { setCompiling(false); }
   }, []);
 
@@ -89,12 +99,17 @@ export function TemplateEditor({
     const saveDoc = doc ?? docRef.current;
     const serialized = JSON.stringify(saveDoc);
     if (serialized === lastSavedRef.current) return;
+    if (saveTimer.current) { clearTimeout(saveTimer.current); saveTimer.current = null; }
     setSaveStatus("saving");
     try {
       const result = await saveVisualTemplate(templateId, saveDoc);
-      if (result.error) setSaveStatus("error");
-      else { lastSavedRef.current = serialized; setSaveStatus("saved"); }
-    } catch { setSaveStatus("error"); }
+      if (result.error) { setSaveStatus("error"); setSaveError(result.error); }
+      else { lastSavedRef.current = serialized; setSaveStatus("saved"); setSaveError(null); }
+    } catch {
+      // A redirect to the login page also lands here
+      setSaveStatus("error");
+      setSaveError("Could not save. Your session may have expired: sign in again in another tab, then retry.");
+    }
   }, [templateId]);
 
   const handleDocumentChange = useCallback((doc: EmailDocument) => {
@@ -116,11 +131,26 @@ export function TemplateEditor({
     return () => clearTimeout(t);
   }, [initialVisualJson, compile]);
 
+  // Leaving the editor: save pending changes instead of dropping them
+  const handleSaveRef = useRef(handleSave);
+  useEffect(() => { handleSaveRef.current = handleSave; }, [handleSave]);
   useEffect(() => {
     return () => {
       if (compileTimer.current) clearTimeout(compileTimer.current);
-      if (saveTimer.current) clearTimeout(saveTimer.current);
+      if (saveTimer.current) {
+        clearTimeout(saveTimer.current);
+        void handleSaveRef.current(docRef.current);
+      }
     };
+  }, []);
+
+  // Closing or reloading the tab with unsaved changes: ask first
+  useEffect(() => {
+    function onBeforeUnload(e: BeforeUnloadEvent) {
+      if (JSON.stringify(docRef.current) !== lastSavedRef.current) e.preventDefault();
+    }
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, []);
 
   useEffect(() => {
@@ -147,11 +177,19 @@ export function TemplateEditor({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-2">
         <div className="flex items-center gap-3">
-          <a href="/templates" className="flex items-center rounded-[var(--radius-sm)] border border-border p-1.5 text-text-muted transition-colors hover:text-text-primary">
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-          </a>
-          <span className="text-[15px] font-semibold text-text-primary">{templateName}</span>
-          <SaveStatusBadge status={saveStatus} />
+          <Link href="/templates" aria-label="Back to templates" className="flex items-center rounded-[var(--radius-sm)] border border-border p-1.5 text-text-muted transition-colors hover:text-text-primary">
+            <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+          </Link>
+          <h1 className="text-[15px] font-semibold text-text-primary">{templateName}</h1>
+          <div role="status" className="flex items-center gap-2">
+            <SaveStatusBadge status={saveStatus} />
+            {saveStatus === "error" && saveError && (
+              <span className="max-w-[320px] truncate text-[11px] text-error" title={saveError}>{saveError}</span>
+            )}
+          </div>
+          {saveStatus === "error" && (
+            <button onClick={() => handleSave()} className="text-[11px] font-medium text-accent hover:underline">Retry</button>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -186,7 +224,13 @@ export function TemplateEditor({
                 onChange={async (e) => {
                   const kitId = e.target.value || null;
                   setSelectedBrandKitId(kitId);
-                  await assignBrandKit(templateId, kitId);
+                  try {
+                    const result = await assignBrandKit(templateId, kitId);
+                    if (result?.error) { setSaveStatus("error"); setSaveError(result.error); }
+                  } catch {
+                    setSaveStatus("error");
+                    setSaveError("Could not change the brand kit. Your session may have expired.");
+                  }
                 }}
                 className="rounded-[var(--radius-sm)] border border-border bg-transparent px-2 py-1.5 text-[11px] text-text-secondary outline-none"
               >
@@ -199,7 +243,11 @@ export function TemplateEditor({
           )}
 
           <button
-            onClick={() => setExportOpen(true)}
+            onClick={async () => {
+              // Export reads the saved version: save pending changes first
+              await handleSave();
+              setExportOpen(true);
+            }}
             className="flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-border-muted hover:text-text-primary"
           >
             <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" /></svg>
@@ -228,6 +276,7 @@ export function TemplateEditor({
             initialDocument={initialVisualJson ?? DEFAULT_DOCUMENT}
             onDocumentChange={handleDocumentChange}
             brandKit={activeBrandKit}
+            active={centerTab === "visual" && !exportOpen}
           />
         </div>
 
@@ -241,6 +290,11 @@ export function TemplateEditor({
               <span className="text-xs font-medium text-text-secondary">Email Preview</span>
               {compiling && <span className="ml-auto text-[10px] text-text-muted">Compiling...</span>}
             </div>
+            {compileError && (
+              <p role="alert" className="border-b border-border bg-error-light px-4 py-2 text-xs text-error">
+                {compileError} {html && "Showing the last version that worked."}
+              </p>
+            )}
             <div className="flex-1 overflow-auto bg-[#F0F0EE] p-8">
               {html ? (
                 <iframe

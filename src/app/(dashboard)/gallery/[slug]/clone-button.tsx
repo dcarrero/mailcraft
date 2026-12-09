@@ -19,13 +19,15 @@ export function CloneButton({ slug, name }: CloneButtonProps) {
     setError(null);
     try {
       const result = await cloneGalleryTemplate(slug);
-      if (result.error) {
+      if (result.error === "You must be signed in") {
+        router.push(`/login?callbackUrl=${encodeURIComponent(`/gallery/${slug}`)}`);
+      } else if (result.error) {
         setError(result.error);
       } else {
         router.push(`/templates/${result.templateId}/edit`);
       }
     } catch {
-      setError("Something went wrong");
+      setError("Something went wrong. Reload the page and try again.");
     } finally {
       setLoading(false);
     }
@@ -41,7 +43,7 @@ export function CloneButton({ slug, name }: CloneButtonProps) {
         {loading ? "Cloning..." : `Use this template`}
       </button>
       {error && (
-        <p className="mt-1.5 text-center text-xs text-error">{error}</p>
+        <p role="alert" className="mt-1.5 text-center text-xs text-error">{error}</p>
       )}
     </div>
   );

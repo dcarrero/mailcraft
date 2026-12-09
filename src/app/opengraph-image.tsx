@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
 export const alt = "MailCraft — Open source email template builder";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -44,9 +43,8 @@ export default function OgImage() {
           >
             M
           </div>
-          <div style={{ fontSize: 48, fontWeight: 700, color: "#1A1A1A" }}>
-            MailCraft
-            <span style={{ color: "#E85D3A" }}>.love</span>
+          <div style={{ display: "flex", fontSize: 48, fontWeight: 700, color: "#1A1A1A" }}>
+            Mail<span style={{ color: "#E85D3A" }}>Craft</span>
           </div>
         </div>
 

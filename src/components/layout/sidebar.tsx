@@ -33,11 +33,6 @@ const navigation = [
 
 const bottomNavigation = [
   {
-    name: "API Keys",
-    href: "/api-keys",
-    icon: ApiKeysIcon,
-  },
-  {
     name: "Settings",
     href: "/settings",
     icon: SettingsIcon,
@@ -182,14 +177,6 @@ function ExportsIcon({ className }: { className?: string }) {
   );
 }
 
-function ApiKeysIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 16 16" fill="none">
-      <circle cx="5.5" cy="8" r="3" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M8 8h6M12 6v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function SettingsIcon({ className }: { className?: string }) {
   return (

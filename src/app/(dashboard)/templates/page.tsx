@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
 import { NewTemplateButton } from "./new-template-button";
+import { PLAN_LIMITS } from "@/lib/plans";
 import { TemplateCard } from "./template-card";
 
 export default async function TemplatesPage() {
@@ -28,7 +29,7 @@ export default async function TemplatesPage() {
     }),
   ]);
 
-  const limit = user?.plan === "FREE" ? 6 : null;
+  const limit = PLAN_LIMITS[user?.plan ?? "FREE"].templates;
 
   return (
     <div className="p-6">
@@ -50,6 +51,7 @@ export default async function TemplatesPage() {
           </div>
           <NewTemplateButton
             disabled={limit !== null && templates.length >= limit}
+            disabledReason="Plan limit reached. Delete a template to create another."
           />
         </div>
 
